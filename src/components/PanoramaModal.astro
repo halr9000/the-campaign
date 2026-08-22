@@ -42,12 +42,12 @@
   .panorama-modal__close:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 
   :global(body[data-modal-open='true']) { overflow: hidden; }
+  :global([data-panorama-modal] .pnlm-panorama-info) { display: none !important; }
 
   @media (max-width: 640px) {
     [data-panorama-modal] { width: 100%; height: 100%; border: 0; }
     .panorama-modal__meta { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     :global([data-panorama-modal] .pnlm-controls-container),
-    :global([data-panorama-modal] .pnlm-compass),
-    :global([data-panorama-modal] .pnlm-panorama-info) { display: none !important; }
+    :global([data-panorama-modal] .pnlm-compass) { display: none !important; }
   }
 </style>

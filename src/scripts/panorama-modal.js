@@ -79,6 +79,7 @@ function renderMetadata(item) {
 }
 
 function resetModal() {
+  if (modal?.open) return;
   destroyViewer();
   renderMetadata({ title: '', author: '' });
   setStatus();
@@ -97,13 +98,13 @@ function closePanorama() {
 async function openPanorama(item, trigger) {
   if (!modal || !stage || !item?.src) return;
 
-  if (modal.open) closePanorama();
+  if (modal.open) destroyViewer();
+  else modal.showModal();
   opener = trigger;
   activeItem = item;
   renderMetadata(item);
   setStatus('Loading panorama.');
   document.body.dataset.modalOpen = 'true';
-  modal.showModal();
 
   try {
     const pannellum = await loadPannellum();
