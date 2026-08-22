@@ -12,7 +12,7 @@ The site serves its media from `public/media/`. Use local files only; gallery de
 
 ## Gallery descriptor
 
-Use a regular image descriptor for standard media, then add a panorama descriptor when a browser-readable equirectangular panorama is available:
+The descriptor below is illustrative only; its panorama paths are examples, not files provided by this repository. Use a regular image descriptor for standard media, then add a panorama descriptor when a browser-readable equirectangular panorama is available:
 
 ```js
 const gallery = [
@@ -32,6 +32,8 @@ const gallery = [
 ```
 
 `src` and `preview` are site-root paths, so they begin with `/media/`. `preview` is optional; without it, the panorama source is also used as its gallery preview. `title` and `author` are optional and appear only when provided in the panorama viewer.
+
+The current repository has no real panorama asset or panorama descriptor. End-to-end gyro and physical-device acceptance remains pending until one is added.
 
 ## Panorama source files
 

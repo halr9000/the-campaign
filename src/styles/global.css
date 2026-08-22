@@ -161,7 +161,7 @@ p { margin: 0; }
 .crew-info h3 { margin-top: 16px; font-size: clamp(30px, 4vw, 58px); }
 .crew-info .species { margin-top: 12px; color: var(--sand); font: 600 13px var(--font-mono); }
 .crew-info p { margin-top: 28px; max-width: 480px; color: var(--muted); }
-.bio { position: relative; max-height: 112px; overflow: hidden; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--seam); color: var(--sand); font-size: 14px; line-height: 1.55; }
+.bio { position: relative; box-sizing: border-box; height: 112px; overflow: hidden; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--seam); color: var(--sand); font-size: 14px; line-height: 1.55; }
 .bio::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 38px; background: linear-gradient(to bottom, transparent, var(--crew-card-surface)); pointer-events: none; }
 .card-link { color: var(--orange); font: 600 12px var(--font-mono); letter-spacing: .06em; }
 .card-link:hover { color: var(--bone); }
@@ -309,6 +309,10 @@ p { margin: 0; }
   .deck-gallery img { height: 260px; }
   .quote-panel { grid-template-columns: 1fr; gap: 22px; padding: 28px 24px; }
   .site-footer { align-items: flex-start; flex-direction: column; padding: 24px 20px; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .media-gallery-control { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
