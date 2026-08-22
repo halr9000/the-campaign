@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { getPanoramaConfig, normalizeMediaItem, normalizeMediaItems } from './media.js';
+
+test('defaults a media item to an image and resolves the deployment base path', () => {
+  assert.deepEqual(normalizeMediaItem({ src: '/media/photo.jpg', alt: 'Photo' }, '/blacksite/'), {
+    src: '/blacksite/media/photo.jpg',
+    preview: '/blacksite/media/photo.jpg',
+    alt: 'Photo',
+    type: 'image',
+    title: '',
+    author: '',
+  });
+});
+
+test('preserves panorama metadata and preview override', () => {
+  const item = normalizeMediaItem({
+    src: '/media/panoramas/library.jpg',
+    preview: '/media/panoramas/library-preview.jpg',
+    alt: 'Library panorama',
+    type: 'panorama',
+    title: 'George Peabody Library',
+    author: 'Matthew Petroff',
+  }, '/blacksite/');
+  assert.equal(item.type, 'panorama');
+  assert.equal(item.preview, '/blacksite/media/panoramas/library-preview.jpg');
+  assert.equal(item.title, 'George Peabody Library');
+  assert.equal(item.author, 'Matthew Petroff');
+});
+
+test('normalizes a list without mutating its input', () => {
+  const input = [{ src: 'media/a.jpg', alt: 'A' }];
+  const result = normalizeMediaItems(input, '/');
+  assert.deepEqual(result[0], { src: '/media/a.jpg', preview: '/media/a.jpg', alt: 'A', type: 'image', title: '', author: '' });
+  assert.deepEqual(input, [{ src: 'media/a.jpg', alt: 'A' }]);
+});
+
+test('builds the minimal gyro panorama configuration', () => {
+  assert.deepEqual(getPanoramaConfig({
+    src: '/media/panorama.jpg',
+    preview: '/media/preview.jpg',
+    title: 'Library',
+    author: 'Photographer',
+  }), {
+    type: 'equirectangular',
+    panorama: '/media/panorama.jpg',
+    preview: '/media/preview.jpg',
+    title: 'Library',
+    author: 'Photographer',
+    autoLoad: true,
+    orientationOnByDefault: true,
+    showControls: false,
+    compass: false,
+  });
+});
