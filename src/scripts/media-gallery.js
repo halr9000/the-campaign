@@ -22,6 +22,7 @@ function initialiseGallery(gallery) {
 
   let activeIndex = 0;
   let pointerStart;
+  let suppressNextClick = false;
 
   const update = () => {
     const item = items[activeIndex];
@@ -58,8 +59,16 @@ function initialiseGallery(gallery) {
     }));
   });
 
+  viewport.addEventListener('click', (event) => {
+    if (!suppressNextClick) return;
+    suppressNextClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+
   viewport.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    suppressNextClick = false;
     pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY, locked: false };
   });
 
@@ -82,6 +91,7 @@ function initialiseGallery(gallery) {
 
     if (change) {
       event.preventDefault();
+      suppressNextClick = true;
       moveBy(change);
     }
   };

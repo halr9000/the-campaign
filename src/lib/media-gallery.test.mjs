@@ -9,6 +9,7 @@ class FakeNode {
     this.dataset = {};
     this.listeners = new Map();
     this.nodes = new Map();
+    this.capturedPointers = new Set();
   }
 
   addEventListener(type, listener) {
@@ -27,9 +28,9 @@ class FakeNode {
     return this.nodes.get(selector) ?? null;
   }
 
-  setPointerCapture() {}
-  hasPointerCapture() { return false; }
-  releasePointerCapture() {}
+  setPointerCapture(pointerId) { this.capturedPointers.add(pointerId); }
+  hasPointerCapture(pointerId) { return this.capturedPointers.has(pointerId); }
+  releasePointerCapture(pointerId) { this.capturedPointers.delete(pointerId); }
 }
 
 function click(target) {
@@ -44,6 +45,37 @@ function click(target) {
     stopPropagation() { stopped = true; },
     preventDefault() { prevented = true; },
   });
+}
+
+function pointer(target, type, { x, y, pointerId = 1 } = {}) {
+  let stopped = false;
+  let prevented = false;
+  target.dispatchEvent({
+    type,
+    bubbles: true,
+    target,
+    pointerId,
+    pointerType: 'touch',
+    button: 0,
+    clientX: x,
+    clientY: y,
+    get cancelBubble() { return stopped; },
+    get defaultPrevented() { return prevented; },
+    stopPropagation() { stopped = true; },
+    preventDefault() { prevented = true; },
+  });
+}
+
+function commitSwipe(target) {
+  pointer(target, 'pointerdown', { x: 100, y: 20 });
+  pointer(target, 'pointermove', { x: 40, y: 22 });
+  pointer(target, 'pointerup', { x: 40, y: 22 });
+}
+
+function tap(target) {
+  pointer(target, 'pointerdown', { x: 40, y: 22 });
+  pointer(target, 'pointerup', { x: 40, y: 22 });
+  click(target);
 }
 
 function galleryFixture() {
@@ -102,6 +134,26 @@ test('ordinary gallery image and viewport clicks bubble to the containing card',
   click(fixture.viewport);
 
   assert.equal(fixture.getCardClicks(), 2);
+});
+
+test('a committed gallery swipe suppresses only its follow-up click', () => {
+  const fixture = galleryFixture();
+
+  commitSwipe(fixture.image);
+  click(fixture.image);
+  click(fixture.image);
+
+  assert.equal(fixture.getCardClicks(), 1);
+});
+
+test('a genuine tap after a gallery swipe still bubbles to center an inactive card', () => {
+  const fixture = galleryFixture();
+
+  commitSwipe(fixture.image);
+  click(fixture.image);
+  tap(fixture.image);
+
+  assert.equal(fixture.getCardClicks(), 1);
 });
 
 test('gallery controls and panorama launch clicks stay isolated from the containing card', () => {
