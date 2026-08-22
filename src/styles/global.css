@@ -130,6 +130,21 @@ p { margin: 0; }
 .carousel-control.prev { left: -20px; }
 .carousel-control.next { right: -20px; }
 
+.media-gallery { min-width: 0; }
+.media-gallery-viewport { position: relative; display: grid; min-height: 220px; overflow: hidden; background: #08090a; touch-action: pan-y; user-select: none; }
+.media-gallery-image { width: 100%; height: 100%; min-height: 220px; object-fit: cover; transition: opacity .18s var(--ease-out); }
+.media-gallery--detail .media-gallery-viewport { contain: layout paint; }
+.media-gallery--detail .media-gallery-image { object-fit: contain; }
+.media-gallery-control, .panorama-launch { position: absolute; z-index: 2; border: 1px solid var(--seam-strong); background: rgba(8, 9, 10, .82); color: var(--bone); cursor: pointer; }
+.media-gallery-control { top: 50%; width: 42px; height: 42px; border-radius: 4px; font: 22px/1 var(--font-mono); opacity: 0; transform: translateY(-50%); transition: opacity .18s var(--ease-out), border-color .18s var(--ease-out), color .18s var(--ease-out); }
+.media-gallery-control--previous { left: 12px; }
+.media-gallery-control--next { right: 12px; }
+.media-gallery:hover .media-gallery-control, .media-gallery:focus-within .media-gallery-control { opacity: 1; }
+.media-gallery-control:hover, .panorama-launch:hover { border-color: var(--orange); color: var(--orange); }
+.media-gallery-control:focus-visible, .panorama-launch:focus-visible { opacity: 1; outline: 2px solid var(--orange); outline-offset: 3px; }
+.panorama-launch { top: 50%; left: 50%; min-height: 42px; padding: 0 18px; border-radius: 4px; font: 700 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; transform: translate(-50%, -50%); }
+.media-gallery-counter { position: absolute; z-index: 2; right: 12px; bottom: 10px; margin: 0; padding: 5px 7px; border: 1px solid rgba(228, 224, 216, .24); background: rgba(8, 9, 10, .72); color: var(--sand); font: 10px/1 var(--font-mono); letter-spacing: .06em; }
+
 .crew-card { scroll-snap-align: center; min-height: 430px; display: grid; grid-template-columns: 42% 1fr; overflow: hidden; }
 .crew-portrait { position: relative; display: grid; place-items: center; min-height: 320px; background: radial-gradient(circle at 50% 40%, rgba(212,101,42,.28), transparent 35%), linear-gradient(145deg, var(--plate-raised), var(--forge)); border-right: 1px solid var(--seam); }
 .crew-portrait::before { content: ''; width: 150px; height: 190px; border: 1px solid var(--orange); background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(212,101,42,.12) 11px 12px), var(--plate); clip-path: polygon(25% 5%,75% 5%,95% 28%,82% 91%,50% 100%,18% 91%,5% 28%); }
@@ -273,6 +288,8 @@ p { margin: 0; }
   .carousel-track { grid-auto-columns: 91vw; scroll-padding-inline: 4.5vw; padding-inline: 4.5vw; }
   .carousel-control.prev { left: -7px; }
   .carousel-control.next { right: -7px; }
+  .media-gallery-viewport, .media-gallery-image { min-height: 180px; }
+  .media-gallery-control { opacity: 1; }
   .crew-card { grid-template-columns: 1fr; }
   .crew-portrait { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--seam); }
   .crew-info { padding: 24px; }

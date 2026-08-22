@@ -1,0 +1,51 @@
+---
+import { normalizeMediaItems } from '../lib/media.js';
+import '../scripts/media-gallery.js';
+
+const { items: sourceItems = [], label = 'Media gallery' } = Astro.props;
+const variant = Astro.props.variant === 'detail' ? 'detail' : 'card';
+const items = normalizeMediaItems(sourceItems, import.meta.env.BASE_URL);
+const initialItem = items[0];
+---
+
+{initialItem && (
+  <section
+    class:list={['media-gallery', `media-gallery--${variant}`]}
+    data-media-gallery={JSON.stringify(items)}
+    data-media-active-index="0"
+    aria-label={label}
+    aria-roledescription="gallery"
+  >
+    <div class="media-gallery-viewport" data-media-viewport>
+      <img
+        class="media-gallery-image"
+        data-media-image
+        src={initialItem.preview}
+        alt={initialItem.alt}
+        draggable="false"
+      />
+      <button
+        type="button"
+        class="media-gallery-control media-gallery-control--previous"
+        data-media-action="previous"
+        aria-label={`Previous image in ${label}`}
+        hidden={items.length < 2}
+      >←</button>
+      <button
+        type="button"
+        class="media-gallery-control media-gallery-control--next"
+        data-media-action="next"
+        aria-label={`Next image in ${label}`}
+        hidden={items.length < 2}
+      >→</button>
+      <button
+        type="button"
+        class="panorama-launch"
+        data-media-action="open-panorama"
+        aria-label="Open panorama viewer"
+        hidden={initialItem.type !== 'panorama'}
+      >Open panorama</button>
+      <p class="media-gallery-counter" data-media-counter aria-live="polite" aria-atomic="true">1 / {items.length}</p>
+    </div>
+  </section>
+)}

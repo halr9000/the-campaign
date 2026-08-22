@@ -41,6 +41,16 @@ test('normalizes a list without mutating its input', () => {
   assert.deepEqual(input, [{ src: 'media/a.jpg', alt: 'A' }]);
 });
 
+test('gallery items retain a panorama type for the launch control', () => {
+  const items = normalizeMediaItems([
+    { src: '/media/a.jpg', alt: 'A' },
+    { src: '/media/pano.jpg', alt: 'Pano', type: 'panorama' },
+  ]);
+  assert.equal(items[0].type, 'image');
+  assert.equal(items[1].type, 'panorama');
+  assert.ok(items.every((item) => item.src && item.preview && item.alt !== undefined));
+});
+
 test('builds the minimal gyro panorama configuration', () => {
   assert.deepEqual(getPanoramaConfig({
     src: '/media/panorama.jpg',
