@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
 import '../../styles/global.css';
 import { render } from 'astro:content';
 import { getRoster, dossierRole } from '../../lib/roster.js';
@@ -26,9 +27,9 @@ const facts = [
 <Layout title={member.displayName} active="Crew Roster">
   <section class="detail-hero">
     <div class="page-wrap dossier-grid">
-      <div class:list={['dossier-portrait', member.portrait ? 'has-image' : '']}>
-        {member.portrait
-          ? <img src={`${base}${member.portrait}`} alt={`${member.displayName} portrait`} />
+      <div class:list={['dossier-portrait', member.gallery.length > 0 ? 'has-image' : '']}>
+        {member.gallery.length > 0
+          ? <MediaGallery items={member.gallery} label={`${member.displayName} gallery`} variant="detail" />
           : <span class="crew-initials">{member.initials}</span>}
       </div>
       <div class="detail-copy">
@@ -36,6 +37,7 @@ const facts = [
         <h1>{member.displayName}</h1>
         {heading && <p class="mono dossier-role">{heading}</p>}
         <p class="lede">{member.tagline}</p>
+        <div class="dossier-body"><Content /></div>
         {facts.length > 0 && <div class="spec-table">
           {facts.map(([label, value]) => <div class="spec-row"><span>{label}</span><strong>{value}</strong></div>)}
         </div>}
@@ -61,7 +63,6 @@ const facts = [
 
   <section class="section">
     <div class="page-wrap">
-      <div class="dossier-body"><Content /></div>
       <p class="dossier-back"><a class="card-link" href={`${base}crew/`}>← BACK TO ROSTER</a></p>
     </div>
   </section>

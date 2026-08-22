@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
 import '../../styles/global.css';
 import { getRoster } from '../../lib/roster.js';
 
@@ -7,25 +8,20 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const crew = await getRoster();
 ---
 <Layout title="Crew Roster" active="Crew Roster">
-  <section class="detail-hero"><div class="page-wrap"><p class="kicker">Personnel manifest // click a record to unseal</p><h1>Crew roster</h1><p class="lede" style="margin-top:24px">A volatile roster entrusted with three ships, a resistance cell, and one another.</p></div></section>
+  <section class="detail-hero"><div class="page-wrap"><p class="kicker">Personnel manifest</p><h1>Crew roster</h1><p class="lede" style="margin-top:24px">A volatile roster entrusted with three ships, a resistance cell, and one another.</p></div></section>
   <section class="section"><div class="page-wrap"><div class="carousel-shell"><button class="carousel-control prev" data-carousel="crew-track" aria-label="Previous crew member">←</button><div id="crew-track" class="carousel-track">
     {crew.map((member, index) => <article class:list={['plate', 'crew-card', index === 0 ? 'is-active' : '']}>
-      <div class:list={['crew-portrait', member.portrait ? 'has-image' : '']}>
-        {member.portrait
-          ? <img src={`${base}${member.portrait}`} alt={`${member.displayName} portrait`} />
+      <div class:list={['crew-portrait', member.gallery.length > 0 ? 'has-image' : '']}>
+        {member.gallery.length > 0
+          ? <MediaGallery items={member.gallery} label={`${member.displayName} gallery`} />
           : <span class="crew-initials">{member.initials}</span>}
       </div>
-      <div class="crew-info">
+      <a class="crew-info crew-file-link" href={`${base}crew/${member.slug}/`}>
         <span class="rank">{member.role}</span>
         <h3>{member.displayName}</h3>
         <p class="species">{member.tagline}</p>
-        <p class="bio-copy">{member.portrait ? 'Portrait supplied by the crew.' : 'Portrait withheld. The file still checks out.'}</p>
-        <div class="crew-actions">
-          <button class="bio-toggle" type="button">UNSEAL BIO +</button>
-          <a class="card-link" href={`${base}crew/${member.slug}/`}>OPEN FILE →</a>
-        </div>
         <div class="bio">{member.bio}</div>
-      </div>
+      </a>
     </article>)}
   </div><button class="carousel-control next" data-carousel="crew-track" aria-label="Next crew member">→</button></div></div></section>
   <section class="section"><div class="page-wrap"><div class="quote-panel"><div><p class="kicker">Roster note</p><p class="mono text-muted">STATUS: STILL BREATHING</p></div><div><blockquote>“If everyone is still breathing, it counts as a successful shift.”</blockquote><cite>— DV-8, refusing to define “everyone”</cite></div></div></div></section>
@@ -73,10 +69,5 @@ const crew = await getRoster();
         centreCard(card.closest('.carousel-track'), card);
       }
     });
-    document.querySelectorAll('.bio-toggle').forEach((button) => button.addEventListener('click', () => {
-      const card = button.closest('.crew-card');
-      const revealed = card.classList.toggle('revealed');
-      button.textContent = revealed ? 'SEAL BIO −' : 'UNSEAL BIO +';
-    }));
   </script>
 </Layout>

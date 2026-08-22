@@ -1,7 +1,12 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
 import '../../styles/global.css';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+const gallery = [
+  { src: '/media/ships/banshee/deck-plan.png', alt: 'The Banshee star yacht with labeled deck plans, Sirona O’Keefe, and RX-13' },
+];
 
 const defenses = [
   ['Reflex Defense', '13 (flat-footed 11)'], ['Fortitude Defense', '22'], ['Armor', '+11'],
@@ -28,7 +33,7 @@ const systems = [
         <p class="lede">Sirona O’Keefe’s free-trader transport: a fast, heavily modified mobile base with room for a crew, a cargo problem, and exactly enough firepower to make Imperial patrols reconsider.</p>
         <div class="stamp">THE BANSHEE<br />STATUS: ACTIVE / O’KEEFE PROPERTY<br />ROLE: MOBILE BASE / FREE TRADER<br />CREW: 2 // PASSENGERS: 8<br />PILOT: SIRONA O’KEEFE // COPILOT: RX-13 “CRASH”</div>
       </div>
-      <figure class="detail-visual"><img class="detail-image banshee-plan" src={`${base}media/ships/banshee/deck-plan.png`} alt="The Banshee star yacht with labeled deck plans, Sirona O’Keefe, and RX-13" /><figcaption>Reference composite // exterior profile, crew, and labeled interior plans</figcaption></figure>
+      <figure class="detail-visual ship-file-gallery banshee-plan"><MediaGallery items={gallery} label="The Banshee gallery" variant="detail" /><figcaption>Reference composite // exterior profile, crew, and labeled interior plans</figcaption></figure>
     </div>
   </section>
 

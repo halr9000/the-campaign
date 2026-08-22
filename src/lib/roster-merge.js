@@ -33,6 +33,9 @@ export function mergeMembers(entries, roster, warn = console.warn) {
       initials: data.initials,
       tagline: data.tagline,
       portrait: data.portrait ?? null,
+      gallery: data.gallery ?? (data.portrait
+        ? [{ src: data.portrait, alt: `${entry.id} portrait`, type: 'image' }]
+        : []),
       languages: data.languages ?? [],
       status: data.status,
       order: data.order,

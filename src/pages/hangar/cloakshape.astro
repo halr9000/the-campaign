@@ -1,7 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
 import '../../styles/global.css';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+const gallery = [
+  { src: '/media/ships/cloakshape/large.png', alt: 'Weathered blue-gray and off-white Cloakshape/H fighter' },
+  { src: '/media/ships/cloakshape/cockpit.gif', alt: 'Cloakshape/H cockpit and entrance overlay' },
+];
 
 const propulsion = [
   ['Hyperspeed', '2'], ['Sublight speed', '75 MGLT'], ['Max speed', '750 km/h'], ['Manoeuvrability', '6'],
@@ -27,7 +33,7 @@ const materials = [
         <p class="lede">A cheap, hyperdrive-capable personal fighter built for courier work, reconnaissance, patrols, and the moment a transport needs someone loud enough to buy it time.</p>
         <div class="stamp">CLOAKSHAPE/H<br />ROLE: SUPERIORITY FIGHTER<br />STATUS: ACTIVE / MODIFIABLE<br />PILOT: MORKK, USUALLY<br />PASSENGERS: 1 + PILOT</div>
       </div>
-      <figure class="detail-visual"><img class="detail-image" src={`${base}media/ships/cloakshape/large.png`} alt="Weathered blue-gray and off-white Cloakshape/H fighter" /><figcaption>Reference profile // twin tail fins, broad swept wings, forward cockpit</figcaption></figure>
+      <figure class="detail-visual ship-file-gallery cloakshape-gallery"><MediaGallery items={gallery} label="Cloakshape/H gallery" variant="detail" /><figcaption>Reference gallery // exterior profile and cockpit / entrance overlay</figcaption></figure>
     </div>
   </section>
 

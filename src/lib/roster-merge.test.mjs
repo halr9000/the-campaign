@@ -70,6 +70,21 @@ test('bio is an empty string when the body is missing', () => {
   assert.equal(member.bio, '');
 });
 
+test('explicit crew gallery is preserved and portrait remains a fallback field', () => {
+  const [member] = mergeMembers([entry('tzel', {
+    order: 1,
+    portrait: 'media/crew/t-zel.png',
+    gallery: [{ src: '/media/crew/t-zel.png', alt: 'Tzel', type: 'image' }, { src: '/media/crew/library.jpg', alt: 'Library', type: 'panorama' }],
+  })], {});
+  assert.equal(member.gallery.length, 2);
+  assert.equal(member.gallery[1].type, 'panorama');
+});
+
+test('crew gallery falls back to the portrait when gallery is absent', () => {
+  const [member] = mergeMembers([entry('tzel', { order: 1, portrait: 'media/crew/t-zel.png' })], {});
+  assert.deepEqual(member.gallery, [{ src: 'media/crew/t-zel.png', alt: 'tzel portrait', type: 'image' }]);
+});
+
 test('an overlay naming a missing export throws', () => {
   assert.throws(
     () => mergeMembers([entry('ghost', { export: 'nope.json', order: 1 })], {}),

@@ -1,0 +1,71 @@
+<dialog data-panorama-modal aria-label="Panorama viewer" aria-describedby="panorama-description">
+  <div class="panorama-modal__frame">
+    <div data-panorama-stage class="panorama-modal__stage" aria-label="Panorama viewer"></div>
+    <p id="panorama-description" data-panorama-description class="panorama-modal__description"></p>
+    <p data-panorama-status class="panorama-modal__status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div data-panorama-error class="panorama-modal__error" hidden>
+      <p class="panorama-modal__error-title">Panorama unavailable</p>
+      <p data-panorama-error-message></p>
+      <div class="panorama-modal__error-actions">
+        <button type="button" data-panorama-retry>Retry panorama</button>
+        <button type="button" data-panorama-close>Close viewer</button>
+      </div>
+    </div>
+    <div data-panorama-meta class="panorama-modal__meta" hidden>
+      <p data-panorama-title></p>
+      <p data-panorama-author></p>
+    </div>
+    <button type="button" class="panorama-modal__close" data-panorama-close aria-label="Close panorama">×</button>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/panorama-modal.js';
+</script>
+
+<style>
+  [data-panorama-modal] {
+    inset: 0;
+    width: 100vw;
+    width: 100dvw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--forge);
+    color: var(--bone);
+  }
+
+  [data-panorama-modal]::backdrop { background: rgba(8, 9, 10, .9); }
+  .panorama-modal__frame { position: relative; width: 100%; height: 100%; min-height: 0; }
+  .panorama-modal__stage { width: 100%; height: 100%; background: #08090a; }
+  .panorama-modal__description,
+  .panorama-modal__status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .panorama-modal__error { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(calc(100% - 48px), 480px); padding: 28px; border: 1px solid var(--seam-strong); border-radius: 4px; background: rgba(19, 21, 23, .96); box-shadow: 0 18px 70px rgba(0, 0, 0, .5); transform: translate(-50%, -50%); }
+  .panorama-modal__error-title { margin: 0 0 10px; color: var(--bone); font: 700 24px/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+  .panorama-modal__error [data-panorama-error-message] { margin: 0; color: var(--sand); line-height: 1.5; }
+  .panorama-modal__error-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .panorama-modal__error-actions button { min-height: 42px; padding: 0 16px; border: 1px solid var(--seam-strong); border-radius: 4px; background: var(--forge); color: var(--bone); font: 700 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .panorama-modal__error-actions button:hover { border-color: var(--orange); color: var(--orange); }
+  .panorama-modal__error-actions button:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+  .panorama-modal__meta { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; padding: 32px max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: linear-gradient(0deg, rgba(8, 9, 10, .88), transparent); pointer-events: none; }
+  .panorama-modal__meta p { margin: 0; text-shadow: 0 1px 4px #000; }
+  .panorama-modal__meta [data-panorama-title] { color: var(--bone); font: 700 clamp(22px, 4vw, 36px)/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+  .panorama-modal__meta [data-panorama-author] { margin-top: 6px; color: var(--sand); font: 11px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .panorama-modal__close { position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(228, 224, 216, .55); border-radius: 50%; background: rgba(8, 9, 10, .8); color: var(--bone); font: 32px/1 var(--font-body); cursor: pointer; }
+  .panorama-modal__close:hover { border-color: var(--orange); color: var(--orange); }
+  .panorama-modal__close:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+  :global(body[data-modal-open='true']) { overflow: hidden; }
+  :global([data-panorama-modal] .pnlm-panorama-info),
+  :global([data-panorama-modal] .pnlm-controls-container),
+  :global([data-panorama-modal] .pnlm-compass) { display: none !important; }
+
+  @media (max-width: 640px) {
+    .panorama-modal__error { width: min(calc(100% - 32px), 480px); padding: 24px; }
+  }
+</style>
