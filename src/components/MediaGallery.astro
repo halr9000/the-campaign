@@ -1,6 +1,5 @@
 ---
 import { normalizeMediaItems } from '../lib/media.js';
-import '../scripts/media-gallery.js';
 
 const { items: sourceItems = [], label = 'Media gallery' } = Astro.props;
 const variant = Astro.props.variant === 'detail' ? 'detail' : 'card';
@@ -49,3 +48,9 @@ const initialItem = items[0];
     </div>
   </section>
 )}
+
+<script>
+  import { initialiseMediaGalleries } from '../scripts/media-gallery.js';
+
+  initialiseMediaGalleries();
+</script>

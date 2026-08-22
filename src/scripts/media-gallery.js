@@ -1,5 +1,4 @@
-const GESTURE_LOCK_DISTANCE = 24;
-const GESTURE_CHANGE_DISTANCE = 48;
+import { getHorizontalSwipeChange, shouldCaptureHorizontalSwipe, wrapMediaIndex } from '../lib/media-gallery.js';
 
 function getGalleryItems(gallery) {
   try {
@@ -35,7 +34,7 @@ function initialiseGallery(gallery) {
   };
 
   const moveBy = (change) => {
-    activeIndex = (activeIndex + change + items.length) % items.length;
+    activeIndex = wrapMediaIndex(activeIndex + change, items.length);
     update();
   };
 
@@ -69,9 +68,7 @@ function initialiseGallery(gallery) {
   viewport.addEventListener('pointermove', (event) => {
     if (!pointerStart || event.pointerId !== pointerStart.id) return;
 
-    const deltaX = event.clientX - pointerStart.x;
-    const deltaY = event.clientY - pointerStart.y;
-    if (!pointerStart.locked && Math.abs(deltaX) > GESTURE_LOCK_DISTANCE && Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (!pointerStart.locked && shouldCaptureHorizontalSwipe(pointerStart, { x: event.clientX, y: event.clientY })) {
       event.preventDefault();
       viewport.setPointerCapture(event.pointerId);
       pointerStart.locked = true;
@@ -81,14 +78,13 @@ function initialiseGallery(gallery) {
   const finishPointer = (event) => {
     if (!pointerStart || event.pointerId !== pointerStart.id) return;
 
-    const deltaX = event.clientX - pointerStart.x;
-    const deltaY = event.clientY - pointerStart.y;
+    const change = getHorizontalSwipeChange(pointerStart, { x: event.clientX, y: event.clientY });
     if (pointerStart.locked && viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
     pointerStart = undefined;
 
-    if (Math.abs(deltaX) > GESTURE_CHANGE_DISTANCE && Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (change) {
       event.preventDefault();
-      moveBy(deltaX < 0 ? 1 : -1);
+      moveBy(change);
     }
   };
 
@@ -99,4 +95,6 @@ function initialiseGallery(gallery) {
   update();
 }
 
-document.querySelectorAll('[data-media-gallery]').forEach(initialiseGallery);
+export function initialiseMediaGalleries(root = document) {
+  root.querySelectorAll('[data-media-gallery]').forEach(initialiseGallery);
+}
