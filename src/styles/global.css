@@ -109,8 +109,9 @@ p { margin: 0; }
 .travel-card:nth-child(3) { grid-column: span 3; }
 .travel-card:nth-child(4) { grid-column: span 7; }
 .travel-card:nth-child(5) { grid-column: span 5; }
-.travel-card img { width: 100%; height: 250px; object-fit: cover; filter: saturate(.7) contrast(1.05); border-bottom: 1px solid var(--seam); }
-.travel-card:nth-child(3) img { height: 250px; }
+.travel-card .media-gallery-viewport, .travel-card .media-gallery-image { height: 250px; min-height: 250px; }
+.travel-card .media-gallery-image { object-fit: cover; filter: saturate(.7) contrast(1.05); }
+.travel-card .media-gallery { border-bottom: 1px solid var(--seam); }
 .travel-body { padding: 20px; }
 .travel-tag { display: flex; justify-content: space-between; gap: 12px; color: var(--orange); font: 10px var(--font-mono); text-transform: uppercase; }
 .travel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
@@ -188,10 +189,11 @@ p { margin: 0; }
 .hangar-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
 .ship-card { min-height: 390px; overflow: hidden; }
 .ship-card.featured { grid-row: span 2; }
-.ship-image { position: relative; min-height: 245px; overflow: hidden; background: var(--forge); }
-.ship-image img { width: 100%; height: 100%; min-height: 245px; object-fit: cover; transition: transform .45s var(--ease-out); }
+.ship-image { position: relative; height: 245px; min-height: 245px; overflow: hidden; background: var(--forge); }
+.ship-image .media-gallery, .ship-image .media-gallery-viewport, .ship-image .media-gallery-image { width: 100%; height: 100%; min-height: 245px; }
+.ship-image .media-gallery-image { object-fit: cover; transition: transform .45s var(--ease-out); }
 .ship-card:hover .ship-image img { transform: scale(1.025); }
-.ship-image::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(28,28,30,.9), transparent 55%); }
+.ship-image::after { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgba(28,28,30,.9), transparent 55%); pointer-events: none; }
 .ship-copy { padding: 24px; }
 .ship-copy .ship-status { color: var(--orange); font: 11px var(--font-mono); }
 .ship-copy h3 { margin-top: 12px; font-size: 42px; }
@@ -205,11 +207,15 @@ p { margin: 0; }
 .detail-image { width: 100%; max-height: 620px; object-fit: cover; border: 1px solid var(--seam); }
 .detail-visual { margin: 0; }
 .detail-visual figcaption, .deck-gallery figcaption { padding-top: 10px; color: var(--muted); font: 10px var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+.ship-file-gallery { min-width: 0; }
+.ship-file-gallery .media-gallery, .ship-file-gallery .media-gallery-viewport, .ship-file-gallery .media-gallery-image { width: 100%; }
+.ship-file-gallery .media-gallery-viewport { height: clamp(320px, 44vw, 620px); min-height: 0; border: 1px solid var(--seam); background: #08090a; }
+.ship-file-gallery .media-gallery-image { height: 100%; min-height: 0; object-fit: contain; }
 .detail-copy h1 { font-size: clamp(56px, 8vw, 108px); }
 .detail-copy h1 em { color: var(--orange); font-style: normal; }
 .cloakshape-hero { background: radial-gradient(circle at 78% 35%, rgba(112,125,137,.18), transparent 34%); }
 .banshee-hero { background: radial-gradient(circle at 78% 35%, rgba(70,112,150,.2), transparent 34%); }
-.banshee-plan { object-fit: contain; max-height: 700px; background: #08090a; }
+.banshee-plan .media-gallery-viewport { height: clamp(320px, 48vw, 700px); background: #08090a; }
 .banshee-gallery { margin: 0; padding: 16px; }
 .banshee-gallery img { width: 100%; max-height: 1100px; object-fit: contain; background: #08090a; }
 .cloakshape-note-grid { grid-template-columns: 1.3fr .7fr; }
@@ -267,7 +273,7 @@ p { margin: 0; }
   .page-wrap { width: min(100% - 40px, 1280px); }
   .detail-grid, .hangar-grid { grid-template-columns: 1fr; }
   .cloakshape-note-grid, .spec-panels, .deck-gallery { grid-template-columns: 1fr; }
-  .banshee-plan { max-height: 560px; }
+  .ship-file-gallery .media-gallery-viewport, .banshee-plan .media-gallery-viewport { height: clamp(280px, 70vw, 560px); }
   .material-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .travel-card, .travel-card:nth-child(n) { grid-column: span 6; }
   .log-entry { grid-template-columns: 100px 1fr; }
@@ -286,7 +292,7 @@ p { margin: 0; }
   .stat { border-right: 0; border-bottom: 1px solid var(--seam); }
   .stat:last-child { border-bottom: 0; }
   .travel-card, .travel-card:nth-child(n) { grid-column: span 12; }
-  .travel-card img, .travel-card:nth-child(3) img { height: 230px; }
+  .travel-card .media-gallery-viewport, .travel-card .media-gallery-image { height: 230px; min-height: 230px; }
   .carousel-track { grid-auto-columns: 91vw; scroll-padding-inline: 4.5vw; padding-inline: 4.5vw; }
   .carousel-control.prev { left: -7px; }
   .carousel-control.next { right: -7px; }
@@ -297,6 +303,7 @@ p { margin: 0; }
   .crew-info { padding: 24px; }
   .detail-hero { padding: 48px 0 40px; }
   .detail-copy h1 { font-size: 64px; }
+  .ship-file-gallery .media-gallery-viewport, .banshee-plan .media-gallery-viewport { height: clamp(240px, 72vw, 480px); }
   .spec-panels { gap: 14px; }
   .material-list { grid-template-columns: 1fr 1fr; }
   .deck-gallery img { height: 260px; }
