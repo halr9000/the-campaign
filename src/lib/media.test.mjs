@@ -28,6 +28,12 @@ test('preserves panorama metadata and preview override', () => {
   assert.equal(item.author, 'Matthew Petroff');
 });
 
+test('a normalized panorama item contains the fields the modal consumes', () => {
+  const item = normalizeMediaItem({ src: 'media/pano.jpg', alt: 'Pano', type: 'panorama' });
+  assert.deepEqual(Object.keys(item).sort(), ['alt', 'author', 'preview', 'src', 'title', 'type']);
+  assert.equal(item.type, 'panorama');
+});
+
 test('normalizes a list without mutating its input', () => {
   const input = [{ src: 'media/a.jpg', alt: 'A' }];
   const result = normalizeMediaItems(input, '/');

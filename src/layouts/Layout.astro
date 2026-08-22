@@ -1,4 +1,6 @@
 ---
+import PanoramaModal from '../components/PanoramaModal.astro';
+
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const { title = 'THE BLACKSITE ARCHIVE', active = '' } = Astro.props;
 const nav = [
@@ -22,6 +24,7 @@ const nav = [
   </head>
   <body>
     <div class="site-shell">
+      <PanoramaModal />
       <header class="site-header">
         <a class="wordmark" href={`${base}`} aria-label="Blacksite Archive home">
           <span class="wordmark-mark">◈</span>
