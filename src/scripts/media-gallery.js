@@ -58,8 +58,6 @@ function initialiseGallery(gallery) {
     }));
   });
 
-  gallery.addEventListener('click', stopRecordCarousel);
-
   viewport.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY, locked: false };
