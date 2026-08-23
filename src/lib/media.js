@@ -12,6 +12,7 @@ export function normalizeMediaItem(item, baseUrl = '/') {
     type,
     title: item.title ?? '',
     author: item.author ?? '',
+    caption: item.caption ?? '',
   };
 }
 

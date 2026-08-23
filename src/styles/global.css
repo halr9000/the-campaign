@@ -137,14 +137,14 @@ p { margin: 0; }
 .media-gallery--detail .media-gallery-viewport { contain: layout paint; }
 .media-gallery--detail .media-gallery-image { object-fit: contain; }
 .media-gallery-control, .panorama-launch { position: absolute; z-index: 2; border: 1px solid var(--seam-strong); background: rgba(8, 9, 10, .82); color: var(--bone); cursor: pointer; }
-.media-gallery-control { top: 50%; width: 42px; height: 42px; border-radius: 4px; font: 22px/1 var(--font-mono); opacity: 0; transform: translateY(-50%); transition: opacity .18s var(--ease-out), border-color .18s var(--ease-out), color .18s var(--ease-out); }
+.media-gallery-control { top: 50%; width: 34px; height: 34px; border-color: rgba(228, 224, 216, .2); border-radius: 50%; background: rgba(8, 9, 10, .42); color: rgba(247, 242, 232, .72); font: 18px/1 var(--font-mono); opacity: 0; transform: translateY(-50%); transition: opacity .18s var(--ease-out), border-color .18s var(--ease-out), color .18s var(--ease-out), background .18s var(--ease-out); }
 .media-gallery-control--previous { left: 12px; }
 .media-gallery-control--next { right: 12px; }
-.media-gallery:hover .media-gallery-control, .media-gallery:focus-within .media-gallery-control { opacity: 1; }
+.media-gallery:hover .media-gallery-control, .media-gallery:focus-within .media-gallery-control { opacity: .72; }
 .media-gallery-control:hover, .panorama-launch:hover { border-color: var(--orange); color: var(--orange); }
 .media-gallery-control:focus-visible, .panorama-launch:focus-visible { opacity: 1; outline: 2px solid var(--orange); outline-offset: 3px; }
 .panorama-launch { top: 50%; left: 50%; min-height: 42px; padding: 0 18px; border-radius: 4px; font: 700 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; transform: translate(-50%, -50%); }
-.media-gallery-counter { position: absolute; z-index: 2; right: 12px; bottom: 10px; margin: 0; padding: 5px 7px; border: 1px solid rgba(228, 224, 216, .24); background: rgba(8, 9, 10, .72); color: var(--sand); font: 10px/1 var(--font-mono); letter-spacing: .06em; }
+.media-gallery-caption { position: absolute; z-index: 2; right: 12px; bottom: 10px; left: 12px; margin: 0; padding: 7px 10px; border-left: 2px solid var(--orange); background: linear-gradient(90deg, rgba(8, 9, 10, .8), rgba(8, 9, 10, .38)); color: var(--sand); font: 11px/1.35 var(--font-body); text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
 
 .crew-card { --crew-card-surface: var(--plate); scroll-snap-align: center; min-height: 430px; display: grid; grid-template-columns: 42% 1fr; overflow: hidden; }
 .crew-card:hover { --crew-card-surface: var(--plate-raised); }
@@ -194,7 +194,9 @@ p { margin: 0; }
 .ship-image .media-gallery-image { object-fit: cover; transition: transform .45s var(--ease-out); }
 .ship-card:hover .ship-image img { transform: scale(1.025); }
 .ship-image::after { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(0deg, rgba(28,28,30,.9), transparent 55%); pointer-events: none; }
-.ship-copy { padding: 24px; }
+.ship-copy { display: block; padding: 24px; color: inherit; text-decoration: none; }
+.ship-copy:hover { color: inherit; }
+.ship-copy:focus-visible { outline: 2px solid var(--orange); outline-offset: -4px; }
 .ship-copy .ship-status { color: var(--orange); font: 11px var(--font-mono); }
 .ship-copy h3 { margin-top: 12px; font-size: 42px; }
 .ship-copy p { margin-top: 12px; color: var(--muted); font-size: 14px; }
@@ -312,7 +314,7 @@ p { margin: 0; }
 }
 
 @media (hover: none), (pointer: coarse) {
-  .media-gallery-control { opacity: 1; }
+  .media-gallery-control { opacity: .72; }
 }
 
 @media (prefers-reduced-motion: reduce) {

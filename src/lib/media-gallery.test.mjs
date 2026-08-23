@@ -86,24 +86,24 @@ function galleryFixture() {
   const previous = new FakeNode(viewport);
   const next = new FakeNode(viewport);
   const panorama = new FakeNode(viewport);
-  const counter = new FakeNode(viewport);
+  const caption = new FakeNode(viewport);
   let cardClicks = 0;
 
   gallery.dataset.mediaGallery = JSON.stringify([
-    { src: '/portrait.png', preview: '/portrait.png', alt: 'Portrait', type: 'image' },
+    { src: '/portrait.png', preview: '/portrait.png', alt: 'Portrait', type: 'image', caption: 'A portrait from the road.' },
   ]);
   gallery.nodes = new Map([
     ['[data-media-viewport]', viewport],
     ['[data-media-image]', image],
-    ['[data-media-counter]', counter],
     ['[data-media-action="previous"]', previous],
     ['[data-media-action="next"]', next],
     ['[data-media-action="open-panorama"]', panorama],
+    ['[data-media-caption]', caption],
   ]);
   card.addEventListener('click', () => { cardClicks += 1; });
   initialiseMediaGalleries({ querySelectorAll: () => [gallery] });
 
-  return { image, viewport, previous, next, panorama, getCardClicks: () => cardClicks };
+  return { image, viewport, previous, next, panorama, caption, getCardClicks: () => cardClicks };
 }
 
 test('wraps a gallery index circularly', () => {
@@ -164,4 +164,11 @@ test('gallery controls and panorama launch clicks stay isolated from the contain
   click(fixture.panorama);
 
   assert.equal(fixture.getCardClicks(), 0);
+});
+
+test('gallery initialization works without a numeric counter and updates the caption', () => {
+  const fixture = galleryFixture();
+
+  assert.equal(fixture.caption.textContent, 'A portrait from the road.');
+  assert.equal(fixture.caption.hidden, false);
 });

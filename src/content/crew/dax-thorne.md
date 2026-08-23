@@ -7,7 +7,7 @@ tagline: Honey in the voice. Static in the wake.
 portrait: media/crew/dax.jpg
 languages: [Basic, Huttese, Bocce]
 status: active
-order: 2
+order: 1
 ---
 
 Honey-tongued raconteur, scout, smuggler, and pilot of suspicious confidence. Has the hots for Sirona O’Keefe.

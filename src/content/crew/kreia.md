@@ -7,7 +7,7 @@ tagline: Sees more without eyes than most manage with two.
 portrait: media/crew/kreia.png
 languages: [Basic, Miralukese, Sith, Zabraki]
 status: active
-order: 10
+order: 0
 ---
 
 Miraluka consular of the Jensaarai. Answers questions with questions, and bad weather with worse.

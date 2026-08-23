@@ -7,7 +7,7 @@ tagline: Likes the Cloakshape when things get spicy.
 portrait: media/crew/morkk.jpg
 languages: [Basic, Huttese, Togorese]
 status: active
-order: 4
+order: 3
 ---
 
 Togorian fighter. The title is self-appointed. No one has successfully challenged it.

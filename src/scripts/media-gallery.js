@@ -13,12 +13,12 @@ function initialiseGallery(gallery) {
   const items = getGalleryItems(gallery);
   const viewport = gallery.querySelector('[data-media-viewport]');
   const image = gallery.querySelector('[data-media-image]');
-  const counter = gallery.querySelector('[data-media-counter]');
   const previous = gallery.querySelector('[data-media-action="previous"]');
   const next = gallery.querySelector('[data-media-action="next"]');
   const panorama = gallery.querySelector('[data-media-action="open-panorama"]');
+  const caption = gallery.querySelector('[data-media-caption]');
 
-  if (!items.length || !viewport || !image || !counter || !previous || !next || !panorama) return;
+  if (!items.length || !viewport || !image || !previous || !next || !panorama || !caption) return;
 
   let activeIndex = 0;
   let pointerStart;
@@ -30,7 +30,8 @@ function initialiseGallery(gallery) {
     image.alt = item.alt;
     gallery.dataset.mediaActiveIndex = String(activeIndex);
     viewport.dataset.mediaType = item.type;
-    counter.textContent = `${activeIndex + 1} / ${items.length}`;
+    caption.textContent = item.caption;
+    caption.hidden = !item.caption;
     panorama.hidden = item.type !== 'panorama';
   };
 
