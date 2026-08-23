@@ -7,7 +7,7 @@ tagline: The only one who reads the service manuals.
 portrait: media/crew/dv-8.jpg
 languages: [Basic, Binary, Tusken, Huttese]
 status: active
-order: 5
+order: 4
 ---
 
 Humanoid droid engineer. Keeps the fleet running and the organics within acceptable tolerances.

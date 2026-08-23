@@ -7,7 +7,7 @@ tagline: Meditation is not an excuse to miss a briefing.
 portrait: media/crew/deech.png
 languages: [Basic, Rodian, Bocce (passable)]
 status: active
-order: 3
+order: 2
 ---
 
 Rodian Jedi sentinel. Keeps the archive, the ship, and his opinions in order.

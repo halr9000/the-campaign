@@ -44,7 +44,7 @@ const initialItem = items[0];
         aria-label="Open panorama viewer"
         hidden={initialItem.type !== 'panorama'}
       >Open panorama</button>
-      <p class="media-gallery-counter" data-media-counter aria-live="polite" aria-atomic="true">1 / {items.length}</p>
+      <p class="media-gallery-caption" data-media-caption aria-live="polite" aria-atomic="true" hidden={!initialItem.caption}>{initialItem.caption}</p>
     </div>
   </section>
 )}

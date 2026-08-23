@@ -7,7 +7,7 @@ tagline: Makes the hull tougher. Makes the room louder.
 portrait: media/crew/maurice.png
 languages: [Basic, Gunganese, Huttese]
 status: active
-order: 8
+order: 6
 ---
 
 Gungan engineer armortech. The hull is tougher. The arguments are louder.

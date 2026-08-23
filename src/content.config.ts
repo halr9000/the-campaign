@@ -8,6 +8,7 @@ const mediaItem = z.object({
   preview: z.string().optional(),
   title: z.string().optional(),
   author: z.string().optional(),
+  caption: z.string().optional(),
 });
 
 const crew = defineCollection({

@@ -7,7 +7,7 @@ tagline: Already has the angle.
 portrait: media/crew/boris.png
 languages: [Basic, Gunganese, Huttese]
 status: active
-order: 9
+order: 7
 ---
 
 Gungan sniper operative. Quiet until the shot is taken, then quieter still.

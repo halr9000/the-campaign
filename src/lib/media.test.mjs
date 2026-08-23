@@ -10,6 +10,7 @@ test('defaults a media item to an image and resolves the deployment base path', 
     type: 'image',
     title: '',
     author: '',
+    caption: '',
   });
 });
 
@@ -21,23 +22,25 @@ test('preserves panorama metadata and preview override', () => {
     type: 'panorama',
     title: 'George Peabody Library',
     author: 'Matthew Petroff',
+    caption: 'A quiet room with a very loud ceiling.',
   }, '/blacksite/');
   assert.equal(item.type, 'panorama');
   assert.equal(item.preview, '/blacksite/media/panoramas/library-preview.jpg');
   assert.equal(item.title, 'George Peabody Library');
   assert.equal(item.author, 'Matthew Petroff');
+  assert.equal(item.caption, 'A quiet room with a very loud ceiling.');
 });
 
-test('a normalized panorama item contains the fields the modal consumes', () => {
+test('a normalized panorama item contains the fields the modal and caption consume', () => {
   const item = normalizeMediaItem({ src: 'media/pano.jpg', alt: 'Pano', type: 'panorama' });
-  assert.deepEqual(Object.keys(item).sort(), ['alt', 'author', 'preview', 'src', 'title', 'type']);
+  assert.deepEqual(Object.keys(item).sort(), ['alt', 'author', 'caption', 'preview', 'src', 'title', 'type']);
   assert.equal(item.type, 'panorama');
 });
 
 test('normalizes a list without mutating its input', () => {
   const input = [{ src: 'media/a.jpg', alt: 'A' }];
   const result = normalizeMediaItems(input, '/');
-  assert.deepEqual(result[0], { src: '/media/a.jpg', preview: '/media/a.jpg', alt: 'A', type: 'image', title: '', author: '' });
+  assert.deepEqual(result[0], { src: '/media/a.jpg', preview: '/media/a.jpg', alt: 'A', type: 'image', title: '', author: '', caption: '' });
   assert.deepEqual(input, [{ src: 'media/a.jpg', alt: 'A' }]);
 });
 

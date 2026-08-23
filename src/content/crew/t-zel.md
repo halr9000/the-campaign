@@ -7,7 +7,7 @@ tagline: Quiet hands. Quieter judgement.
 portrait: media/crew/t-zel.png
 languages: [Basic, Huttese, Binary]
 status: active
-order: 1
+order: 9
 ---
 
 Echani monk. Notices who reaches for a weapon first.

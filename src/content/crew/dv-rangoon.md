@@ -7,7 +7,7 @@ tagline: Current sidekick. Unclear supervision model.
 portrait: media/crew/dv-rangoon.jpg
 languages: [Basic, Binary, Bothese, Ewokese, Jawaese, Twi’leki]
 status: active
-order: 7
+order: 5
 ---
 
 Large claw-like droid and current sidekick to DV-8. Strong grip. Questionable initiative.
