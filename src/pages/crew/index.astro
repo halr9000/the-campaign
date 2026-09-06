@@ -20,7 +20,7 @@ const crew = await getRoster();
         <span class="rank">{member.role}</span>
         <h3>{member.displayName}</h3>
         <p class="species">{member.tagline}</p>
-        <div class="bio">{member.bio.split('\n\n')[0]}</div>
+        <div class="bio">{member.bio.split(/\r?\n\s*\r?\n/)[0]}</div>
       </a>
     </article>)}
   </div><button class="carousel-control next" data-carousel="crew-track" aria-label="Next crew member">→</button></div></div></section>
