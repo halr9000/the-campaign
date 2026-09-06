@@ -2,7 +2,7 @@
 import PanoramaModal from '../components/PanoramaModal.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const { title = 'THE BLACKSITE ARCHIVE', active = '' } = Astro.props;
+const { title = 'The Campaign', active = '' } = Astro.props;
 const nav = [
   { href: '/', label: 'Home' },
   { href: '/travelogue/', label: 'Travelogue' },
@@ -18,19 +18,19 @@ const nav = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1c1c1e" />
-    <title>{title} · BLACKSITE ARCHIVE</title>
-    <meta name="description" content="A resistance crew, three ships, and the consequences of killing Darga the Hutt." />
+    <title>{title} · The Campaign</title>
+    <meta name="description" content="Friends, characters, photos and stories from our Star Wars 5e Dawn of Defiance campaign." />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
   </head>
   <body>
     <div class="site-shell">
       <PanoramaModal />
       <header class="site-header">
-        <a class="wordmark" href={`${base}`} aria-label="Blacksite Archive home">
+        <a class="wordmark" href={`${base}`} aria-label="The Campaign home">
           <span class="wordmark-mark">◈</span>
-          <span>BLACKSITE<br /><b>ARCHIVE</b></span>
+          <span>THE<br /><b>CAMPAIGN</b></span>
         </a>
-        <div class="header-status"><span class="signal-dot"></span> RESISTANCE CHANNEL // ACTIVE</div>
+        <div class="header-status"><span class="signal-dot"></span> STAR WARS 5e · DAWN OF DEFIANCE</div>
         <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">MENU <span>+</span></button>
         <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
           {nav.map((item) => <a class:list={{ active: active === item.label }} href={`${base}${item.href === '/' ? '' : item.href.slice(1)}`}>{item.label}</a>)}
@@ -38,9 +38,9 @@ const nav = [
       </header>
       <main><slot /></main>
       <footer class="site-footer">
-        <div><span class="footer-mark">◈</span> BLACKSITE ARCHIVE</div>
-        <div class="footer-note">UNLICENSED / UNOFFICIAL / UNREASONABLY WELL-DOCUMENTED</div>
-        <div class="footer-code">DOD 01—06 · <span>NO IMPERIAL ACCESS</span></div>
+        <div><span class="footer-mark">◈</span> The Campaign</div>
+        <div class="footer-note">Our ongoing Star Wars 5e campaign</div>
+        <div class="footer-code"><span>A long time ago in a galaxy far, far away.</span></div>
       </footer>
     </div>
     <script>
