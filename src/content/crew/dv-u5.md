@@ -2,10 +2,10 @@
 displayName: DV-U5
 role: SMALL WHEELED DROID / DECEASED
 initials: D-
-tagline: Gone but still listed in the maintenance queue.
+tagline: Remembering DV-8’s small wheeled companion.
 portrait: media/crew/dv-u5.jpg
 status: deceased
 order: 10
 ---
 
-Companion unit to DV-8. Deceased in the line of duty. The memorial request remains under review.
+DV-U5 was a companion to DV-8 and died during the campaign. He remains part of the crew’s story.

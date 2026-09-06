@@ -2,9 +2,9 @@
 displayName: Stalker
 role: CATHAR OPERATIVE / PAST COMPATRIOT
 initials: ST
-tagline: No longer aboard. Still counted.
+tagline: One of the characters from earlier in the campaign.
 status: former
 order: 8
 ---
 
-Cathar operative and past compatriot. The file remains open, though the bunk does not.
+Stalker was one of Todd’s earlier characters, before T’Zel and Kreia. We keep him here as part of the party’s history.

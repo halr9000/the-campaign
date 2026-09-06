@@ -3,11 +3,11 @@ export: fvtt-Actor-dv-rangoon-267stNhGJNoofRK8.json
 displayName: DV-Rangoon
 role: LARGE CLAW-LIKE DROID
 initials: DR
-tagline: Current sidekick. Unclear supervision model.
+tagline: The big crab robot following DV-8.
 portrait: media/crew/dv-rangoon.jpg
 languages: [Basic, Binary, Bothese, Ewokese, Jawaese, Twi’leki]
 status: active
 order: 5
 ---
 
-Large claw-like droid and current sidekick to DV-8. Strong grip. Questionable initiative.
+DV-Rangoon is DV-8’s enormous crab-like companion. He spews mud to control the battlefield and make it harder for enemies to move. He’s a substantial presence in the crew’s photos, too.
