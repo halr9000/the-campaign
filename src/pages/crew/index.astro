@@ -9,8 +9,8 @@ const crew = await getRoster();
 ---
 <Layout title="Crew Roster" active="Crew Roster">
   <section class="detail-hero"><div class="page-wrap"><p class="kicker">The party</p><h1>Crew roster</h1><p class="lede" style="margin-top:24px">The people we play, the droids who come with them, and the characters who were with us earlier in the campaign.</p></div></section>
-  <section class="section"><div class="page-wrap"><div class="carousel-shell"><button class="carousel-control prev" data-carousel="crew-track" aria-label="Previous crew member">←</button><div id="crew-track" class="carousel-track">
-    {crew.map((member, index) => <article class:list={['plate', 'crew-card', index === 0 ? 'is-active' : '']}>
+  <section class="section"><div class="page-wrap"><div class="carousel-shell"><button class="carousel-control prev" data-carousel="crew-track" aria-label="Previous crew member">←</button><div id="crew-track" class="carousel-track" data-record-carousel>
+    {crew.map((member, index) => <article id={member.slug} data-record-card class:list={['plate', 'crew-card', index === 0 ? 'is-active' : '']}>
       <div class:list={['crew-portrait', member.gallery.length > 0 ? 'has-image' : '']}>
         {member.gallery.length > 0
           ? <MediaGallery items={member.gallery} label={`${member.displayName} gallery`} />
@@ -26,48 +26,7 @@ const crew = await getRoster();
   </div><button class="carousel-control next" data-carousel="crew-track" aria-label="Next crew member">→</button></div></div></section>
 
   <script>
-    const updateActive = (track) => {
-      const centre = track.scrollLeft + (track.clientWidth / 2);
-      let closest = null;
-      let distance = Infinity;
-      track.querySelectorAll('.crew-card, .ship-card').forEach((card) => {
-        const cardCentre = card.offsetLeft + (card.offsetWidth / 2);
-        const delta = Math.abs(cardCentre - centre);
-        if (delta < distance) { distance = delta; closest = card; }
-        card.classList.remove('is-active');
-      });
-      closest?.classList.add('is-active');
-    };
-    document.querySelectorAll('.carousel-track').forEach((track) => {
-      const centreInitial = () => {
-        const target = track.querySelector('.crew-card, .ship-card');
-        if (target) track.scrollLeft = target.offsetLeft - ((track.clientWidth - target.offsetWidth) / 2);
-        updateActive(track);
-      };
-      track.addEventListener('scroll', () => window.requestAnimationFrame(() => updateActive(track)), { passive: true });
-      window.addEventListener('load', centreInitial, { once: true });
-      window.requestAnimationFrame(() => window.requestAnimationFrame(centreInitial));
-    });
-    const centreCard = (track, card) => {
-      track.scrollTo({ left: card.offsetLeft - ((track.clientWidth - card.offsetWidth) / 2), behavior: 'smooth' });
-    };
-    const navigate = (track, direction) => {
-      const cards = [...track.querySelectorAll('.crew-card')];
-      const activeIndex = cards.indexOf(track.querySelector('.is-active'));
-      if (activeIndex < 0) return;
-      const nextIndex = (activeIndex + direction + cards.length) % cards.length;
-      centreCard(track, cards[nextIndex]);
-    };
-    document.addEventListener('click', (event) => {
-      const control = event.target.closest('[data-carousel]');
-      const card = event.target.closest('.carousel-track .crew-card');
-      if (control) {
-        const track = document.getElementById(control.dataset.carousel);
-        if (!track) return;
-        navigate(track, control.classList.contains('next') ? 1 : -1);
-      } else if (card && !card.classList.contains('is-active') && !event.target.closest('button, a')) {
-        centreCard(card.closest('.carousel-track'), card);
-      }
-    });
+    import { initialiseRecordCarousels } from '../../scripts/record-carousel.js';
+    initialiseRecordCarousels();
   </script>
 </Layout>

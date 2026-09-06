@@ -13,55 +13,12 @@ const carouselShips = ships;
 ---
 <Layout title="Hangar" active="Hangar">
   <section class="detail-hero"><div class="page-wrap"><p class="kicker">Ships from the campaign</p><h1>The hangar</h1><p class="lede" style="margin-top:24px">The ships that have carried us through different parts of the campaign.</p></div></section>
-  <section class="section"><div class="page-wrap"><div class="carousel-shell"><button class="carousel-control prev" data-carousel="hangar-track" aria-label="Previous vessel">←</button><div id="hangar-track" class="carousel-track">
-    {carouselShips.map((ship, i) => <article class:list={['plate', 'ship-card', i === 0 ? 'is-active' : '']}><div class="ship-image"><MediaGallery items={ship.gallery} label={`${ship.name} gallery`} variant="card" /></div><a class="ship-copy ship-file-link" href={`${base}${ship.href.slice(1)}`}><span class="ship-status">{ship.status}</span><h3>{ship.name}</h3><p>{ship.text}</p><span class="button secondary" style="margin-top:20px">See the ship →</span></a></article>)}
+  <section class="section"><div class="page-wrap"><div class="carousel-shell"><button class="carousel-control prev" data-carousel="hangar-track" aria-label="Previous vessel">←</button><div id="hangar-track" class="carousel-track" data-record-carousel>
+    {carouselShips.map((ship, i) => <article id={ship.href.split('/').filter(Boolean).at(-1)} data-record-card class:list={['plate', 'ship-card', i === 0 ? 'is-active' : '']}><div class="ship-image"><MediaGallery items={ship.gallery} label={`${ship.name} gallery`} variant="card" /></div><a class="ship-copy ship-file-link" href={`${base}${ship.href.slice(1)}`}><span class="ship-status">{ship.status}</span><h3>{ship.name}</h3><p>{ship.text}</p><span class="button secondary" style="margin-top:20px">See the ship →</span></a></article>)}
   </div><button class="carousel-control next" data-carousel="hangar-track" aria-label="Next vessel">→</button></div></div></section>
   <section class="section"><div class="page-wrap"><div class="section-head"><div><p class="kicker">Flying together</p><h2>From the Banshee to the Chariot.</h2></div><p>We started out travelling with Sirona. The Chariot came later, and the Cloakshape gives us a fighter to take into space combat.</p></div><div class="stats"><div class="stat"><strong>01</strong><span>Large luxury yacht</span></div><div class="stat"><strong>01</strong><span>Sirona’s transport</span></div><div class="stat"><strong>01</strong><span>Cloakshape fighter</span></div><div class="stat"><strong>+</strong><span>Photos to come</span></div></div></div></section>
   <script>
-    const updateActive = (track) => {
-      const centre = track.scrollLeft + (track.clientWidth / 2);
-      let closest = null;
-      let distance = Infinity;
-      track.querySelectorAll('.ship-card').forEach((card) => {
-        const cardCentre = card.offsetLeft + (card.offsetWidth / 2);
-        const delta = Math.abs(cardCentre - centre);
-        if (delta < distance) { distance = delta; closest = card; }
-        card.classList.remove('is-active');
-      });
-      closest?.classList.add('is-active');
-    };
-    const track = document.querySelector('#hangar-track');
-    const centreInitial = () => {
-      if (!track) return;
-      const target = track.querySelector('.ship-card');
-      if (target) track.scrollLeft = target.offsetLeft - ((track.clientWidth - target.offsetWidth) / 2);
-      updateActive(track);
-    };
-    if (track) {
-      track.addEventListener('scroll', () => window.requestAnimationFrame(() => updateActive(track)), { passive: true });
-      window.addEventListener('load', centreInitial, { once: true });
-      window.requestAnimationFrame(() => window.requestAnimationFrame(centreInitial));
-    }
-    const centreCard = (target, card) => {
-      target.scrollTo({ left: card.offsetLeft - ((target.clientWidth - card.offsetWidth) / 2), behavior: 'smooth' });
-    };
-    const navigate = (target, direction) => {
-      const cards = [...target.querySelectorAll('.ship-card')];
-      const activeIndex = cards.indexOf(target.querySelector('.is-active'));
-      if (activeIndex < 0) return;
-      const nextIndex = (activeIndex + direction + cards.length) % cards.length;
-      centreCard(target, cards[nextIndex]);
-    };
-    document.addEventListener('click', (event) => {
-      const control = event.target.closest('[data-carousel]');
-      const card = event.target.closest('.carousel-track .ship-card');
-      if (control) {
-        const target = document.getElementById(control.dataset.carousel);
-        if (!target) return;
-        navigate(target, control.classList.contains('next') ? 1 : -1);
-      } else if (card && !card.classList.contains('is-active')) {
-        centreCard(card.closest('.carousel-track'), card);
-      }
-    });
+    import { initialiseRecordCarousels } from '../../scripts/record-carousel.js';
+    initialiseRecordCarousels();
   </script>
 </Layout>
