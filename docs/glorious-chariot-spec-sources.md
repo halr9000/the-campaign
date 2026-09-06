@@ -11,3 +11,29 @@ The public vessel register is written in universe. This note distinguishes publi
 - Weathering and the recessed aft hatch describe the approved campaign exterior. Thermal protection and maintenance prose provide in-universe context; they do not claim an engineering simulation.
 
 Latest image: `artifacts/glorious-chariot/preview.png`, copied to `public/images/glorious-chariot-refit.png`. Original `public/images/glorious-chariot.png` remains the second image in both galleries.
+
+## Shared hangar reference update (2026-09-06)
+
+ShipReference.astro now renders all three vessel pages from src/data/ships.js.
+The Queen of Air and Darkness original adventure profile was checked again:
+one crew, ten passengers, 100 tons, one month of consumables, class 2 / backup
+14, medium laser cannon and double medium laser cannon. This substantiates the
+previous campaign record; the crew's armour and access requirements remain
+separate modifications.
+
+The Banshee uses the original adventure's physical profile (35 tons, eight
+passengers, class 2 / backup 7). The SW5e adaptation has different figures, so
+these pages identify their source instead of mixing the two profiles. Numeric
+combat ratings and skills have been removed from this physical reference.
+
+The old Cloakshape/H page mixed a /H game datacard with Legends descriptions.
+Its economy/materials, XP, hull scores, and unsupported performance numbers are
+removed. Base-model manufacturer, 15 m length and common modifications follow
+https://starwars.fandom.com/wiki/CloakShape_fighter/Legends (indexed content
+checked September 6). The campaign's passenger seat, hyperdrive and two heavy
+lasers are labeled as its configuration. Stock missiles, cargo and speed are
+not assumed to apply to this modified craft. Prior values remain in Git history.
+
+Structure follows the Production information / Technical specifications pattern
+of https://starwars.fandom.com/wiki/Z-95_Headhunter/Legends, with campaign history,
+optional refit requirements, gallery and sources kept distinct.

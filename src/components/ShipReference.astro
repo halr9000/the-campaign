@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MediaGallery from './MediaGallery.astro';
+import '../styles/global.css';
+const { ship } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sections = [
+  ['overview', 'Overview'], ['production', 'Production information'],
+  ['specifications', 'Technical specifications'], ['history', 'History in our campaign'],
+  ...(ship.refit ? [['refit', 'Modifications and refit']] : []),
+  ['gallery', 'Gallery and plans'], ['sources', 'Sources'],
+];
+---
+<Layout title={ship.name} active="Hangar">
+  <section class="detail-hero"><div class="page-wrap">
+    <a class="card-link" href={`${base}/hangar/#${ship.slug}`}>← Back to hangar</a>
+    <p class="kicker" style="margin-top:24px">{ship.type}</p>
+    <h1>{ship.name}</h1><p class="lede" style="margin-top:24px">{ship.summary}</p>
+  </div></section>
+  <div class="page-wrap ship-reference">
+    <nav class="ship-contents" aria-label={`${ship.name} contents`}>
+      <h2>Contents</h2>
+      {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </nav>
+    <div class="ship-article">
+      <section id="overview"><h2>Overview</h2>{ship.overview.map((text) => <p>{text}</p>)}</section>
+      <section id="production"><h2>Production information</h2>
+        <table><caption>{ship.name}: identity and ownership</caption><tbody>{ship.production.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
+      </section>
+      <section id="specifications"><h2>Technical specifications</h2>
+        {ship.specNote && <p>{ship.specNote}</p>}
+        {ship.specifications.map((group) => <table><caption>{group.title}</caption><tbody>{group.rows.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>)}
+      </section>
+      <section id="history"><h2>History in our campaign</h2>{ship.history.map((text) => <p>{text}</p>)}</section>
+      {ship.refit && <section id="refit"><h2>Modifications and refit</h2>{ship.refit.text.map((text) => <p>{text}</p>)}
+        <table><caption>Crew refit requirements</caption><tbody>{ship.refit.rows.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
+        {ship.refit.download && <a class="card-link" href={`${base}${ship.refit.download}`} download>Download refit specification ↓</a>}
+      </section>}
+      <section id="gallery"><h2>Gallery and plans</h2><MediaGallery items={ship.gallery} label={`${ship.name} gallery and plans`} variant="detail" /></section>
+      <section id="sources"><h2>Sources</h2><ul>{ship.sources.map((source) => <li><a href={source.url}>{source.title}</a><span> — {source.note}</span></li>)}</ul><p>Campaign history and crew modifications reflect our game.</p></section>
+      <p><a class="card-link" href={`${base}/hangar/#${ship.slug}`}>← Back to hangar</a></p>
+    </div>
+  </div>
+</Layout>
+<style>
+  .ship-reference { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; padding-bottom: 64px; }
+  .ship-contents { align-self: start; position: sticky; top: 100px; border-top: 2px solid var(--orange); padding-top: 18px; }
+  .ship-contents h2 { font-size: 20px; margin-bottom: 16px; }
+  .ship-contents a { display: block; padding: 9px 0; font-size: 14px; }
+  .ship-article section { margin-bottom: 44px; scroll-margin-top: 100px; }
+  .ship-article h2 { font-size: clamp(23px, 4vw, 34px); margin-bottom: 20px; }
+  .ship-article p { margin: 16px 0; line-height: 1.75; }
+  table { width: 100%; border-collapse: collapse; margin: 24px 0; table-layout: fixed; }
+  caption { text-align: left; font-weight: 700; padding: 12px 16px; background: var(--forge); border-bottom: 2px solid var(--orange); }
+  th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--seam); overflow-wrap: anywhere; line-height: 1.6; }
+  th { width: 38%; color: var(--muted); font-weight: 500; }
+  li { margin: 12px 0; line-height: 1.6; }
+  ul { padding-left: 20px; }
+  @media (max-width: 800px) {
+    .ship-reference { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .ship-contents { position: static; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+    .ship-contents h2 { width: 100%; margin-bottom: 4px; }
+    th, td { padding: 10px 8px; font-size: 14px; }
+  }
+</style>

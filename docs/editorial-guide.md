@@ -88,3 +88,22 @@ build regenerates src/data/roster.json, which may contain unrelated user changes
 preserve those and do not stage that file without reviewing its provenance.
 
 Repository: `halr9000/the-campaign`. GitHub Pages and local base path: `/the-campaign/`.
+
+## Ship references and browsing
+
+All ship detail pages use ShipReference and the same section order: Overview,
+Production information, Technical specifications, History in our campaign,
+optional Modifications and refit, Gallery and plans, Sources. Use physical
+specifications with units; do not mix Saga combat numbers, SW Combine economy
+values or unverified stock-model statistics into our SW5e ship record. Omit
+unknown rows. Distinguish the stock model, our configuration and proposed refit
+requirements. Keep crew anecdotes in campaign history rather than scattering
+jokes among the tables. Use source links near the reference content.
+
+Crew and hangar cards have stable slug anchors. Update them with replaceState
+rather than adding history entries for every swipe. Restore the selected card
+on load, browser Back and hash navigation. Detail pages must link back to their
+own card anchor. Nested image-gallery controls must remain independent.
+
+About should explain the group and authorship without time-specific blog details
+such as Deech's imprisonment.
