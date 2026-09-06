@@ -33,7 +33,7 @@ const facts = [
           : <span class="crew-initials">{member.initials}</span>}
       </div>
       <div class="detail-copy">
-        <p class="kicker">Personnel file // {member.status}</p>
+        <p class="kicker">Crew · {member.status}</p>
         <h1>{member.displayName}</h1>
         {heading && <p class="mono dossier-role">{heading}</p>}
         <p class="lede">{member.tagline}</p>
@@ -47,7 +47,7 @@ const facts = [
 
   {sheet && <section class="section">
     <div class="page-wrap">
-      <div class="section-head"><div><p class="kicker">Assessment</p><h2>Aptitudes</h2></div></div>
+      <div class="section-head"><div><p class="kicker">Character sheet</p><h2>Ability scores</h2></div></div>
       <div class="stats ability-grid">
         {ABILITIES.map(([key, label]) => <div class="stat"><strong>{sheet.abilities[key]}</strong><span>{label}</span></div>)}
       </div>

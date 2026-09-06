@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const crew = await getRoster();
 ---
 <Layout title="Crew Roster" active="Crew Roster">
-  <section class="detail-hero"><div class="page-wrap"><p class="kicker">Personnel manifest</p><h1>Crew roster</h1><p class="lede" style="margin-top:24px">A volatile roster entrusted with three ships, a resistance cell, and one another.</p></div></section>
+  <section class="detail-hero"><div class="page-wrap"><p class="kicker">The party</p><h1>Crew roster</h1><p class="lede" style="margin-top:24px">The people we play, the droids who come with them, and the characters who were with us earlier in the campaign.</p></div></section>
   <section class="section"><div class="page-wrap"><div class="carousel-shell"><button class="carousel-control prev" data-carousel="crew-track" aria-label="Previous crew member">←</button><div id="crew-track" class="carousel-track">
     {crew.map((member, index) => <article class:list={['plate', 'crew-card', index === 0 ? 'is-active' : '']}>
       <div class:list={['crew-portrait', member.gallery.length > 0 ? 'has-image' : '']}>
@@ -20,11 +20,11 @@ const crew = await getRoster();
         <span class="rank">{member.role}</span>
         <h3>{member.displayName}</h3>
         <p class="species">{member.tagline}</p>
-        <div class="bio">{member.bio}</div>
+        <div class="bio">{member.bio.split('\n\n')[0]}</div>
       </a>
     </article>)}
   </div><button class="carousel-control next" data-carousel="crew-track" aria-label="Next crew member">→</button></div></div></section>
-  <section class="section"><div class="page-wrap"><div class="quote-panel"><div><p class="kicker">Roster note</p><p class="mono text-muted">STATUS: STILL BREATHING</p></div><div><blockquote>“If everyone is still breathing, it counts as a successful shift.”</blockquote><cite>— DV-8, refusing to define “everyone”</cite></div></div></div></section>
+
   <script>
     const updateActive = (track) => {
       const centre = track.scrollLeft + (track.clientWidth / 2);

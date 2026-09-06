@@ -2,7 +2,7 @@
 ## Vessel register / crew refit specification
 
 **Status:** Operational / privateer  
-**Registered owner:** The crew, apparently  
+**Registered owner:** The crew
 **Previous owner:** Darga the Hutt
 
 ### Vessel particulars
@@ -43,4 +43,4 @@ Pressure seals, viewports and landing gear must remain serviceable. Thermal prot
 
 ### Acquisition note
 
-Darga died. We took the keys. The maintenance schedule survived him.
+The crew acquired the Chariot after Darga’s death.

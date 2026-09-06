@@ -7,4 +7,4 @@ status: former
 order: 8
 ---
 
-Stalker was one of Todd’s earlier characters, before T’Zel and Kreia. We keep him here as part of the party’s history.
+Stalker was one of Todd’s earlier characters, before Kreia. We keep him here as part of the party’s history.

@@ -3,11 +3,11 @@ export: "fvtt-Actor-t'zel-nloZyUHeyUKNuQDw.json"
 displayName: T’zel
 role: ECHANI MONK
 initials: T
-tagline: Quiet hands. Quieter judgement.
+tagline: An Echani monk from earlier in the campaign.
 portrait: media/crew/t-zel.png
 languages: [Basic, Huttese, Binary]
-status: active
+status: former
 order: 9
 ---
 
-Echani monk. Notices who reaches for a weapon first.
+T’Zel was one of Todd’s earlier characters. An Echani monk, he joined the crew before Todd began playing Kreia.
