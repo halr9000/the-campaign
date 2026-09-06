@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { getPanoramaConfig, normalizeMediaItem, normalizeMediaItems } from './media.js';
 
 test('defaults a media item to an image and resolves the deployment base path', () => {
-  assert.deepEqual(normalizeMediaItem({ src: '/media/photo.jpg', alt: 'Photo' }, '/blacksite/'), {
-    src: '/blacksite/media/photo.jpg',
-    preview: '/blacksite/media/photo.jpg',
+  assert.deepEqual(normalizeMediaItem({ src: '/media/photo.jpg', alt: 'Photo' }, '/the-campaign/'), {
+    src: '/the-campaign/media/photo.jpg',
+    preview: '/the-campaign/media/photo.jpg',
     alt: 'Photo',
     type: 'image',
     title: '',
@@ -23,9 +23,9 @@ test('preserves panorama metadata and preview override', () => {
     title: 'George Peabody Library',
     author: 'Matthew Petroff',
     caption: 'A quiet room with a very loud ceiling.',
-  }, '/blacksite/');
+  }, '/the-campaign/');
   assert.equal(item.type, 'panorama');
-  assert.equal(item.preview, '/blacksite/media/panoramas/library-preview.jpg');
+  assert.equal(item.preview, '/the-campaign/media/panoramas/library-preview.jpg');
   assert.equal(item.title, 'George Peabody Library');
   assert.equal(item.author, 'Matthew Petroff');
   assert.equal(item.caption, 'A quiet room with a very loud ceiling.');

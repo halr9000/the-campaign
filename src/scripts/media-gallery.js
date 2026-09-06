@@ -54,7 +54,7 @@ function initialiseGallery(gallery) {
 
   panorama.addEventListener('click', (event) => {
     stopRecordCarousel(event);
-    panorama.dispatchEvent(new CustomEvent('blacksite:open-panorama', {
+    panorama.dispatchEvent(new CustomEvent('campaign:open-panorama', {
       bubbles: true,
       detail: { item: items[activeIndex], trigger: panorama },
     }));

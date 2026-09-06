@@ -84,11 +84,11 @@ test('keeps panorama alt text separate from optional visible metadata', () => {
   assert.deepEqual(getPanoramaPresentation({
     alt: 'A full view of the observation deck',
     title: 'Observation deck',
-    author: 'Blacksite archive',
+    author: 'The Campaign',
   }), {
     description: 'A full view of the observation deck',
     title: 'Observation deck',
-    author: 'Blacksite archive',
+    author: 'The Campaign',
     hasVisibleMetadata: true,
   });
 });

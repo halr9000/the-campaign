@@ -18,7 +18,7 @@ The descriptor below is illustrative only; its panorama paths are examples, not 
 const gallery = [
   {
     src: '/media/hangar/glorious-chariot.jpg',
-    alt: 'The Glorious Chariot docked in the blacksite hangar',
+    alt: 'The Glorious Chariot docked in the hangar',
   },
   {
     src: '/media/panoramas/hangar-observation-deck.jpg',
@@ -26,7 +26,7 @@ const gallery = [
     type: 'panorama',
     preview: '/media/panoramas/hangar-observation-deck-preview.jpg',
     title: 'Hangar observation deck',
-    author: 'Blacksite archive',
+    author: 'The Campaign',
   },
 ];
 ```

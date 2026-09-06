@@ -17,7 +17,7 @@
 - **No HP, no AC.** Both are stale or unevaluated formulas in the exports.
 - **Languages come from overlay files only.** The export `languages.value` field is not a source.
 - **Portraits are local files** under `public/media/crew/`. Never reference `assets.forge-vtt.com` at build or render time.
-- **All URLs and asset paths go through `import.meta.env.BASE_URL`.** The site is served from `/blacksite` locally and `/sw5e-blacksite` on GitHub Pages.
+- **All URLs and asset paths go through `import.meta.env.BASE_URL`.** The site is served from `/the-campaign` locally and `/the-campaign` on GitHub Pages.
 - **Reuse the existing CSS vocabulary** in `src/styles/global.css` — `plate`, `kicker`, `lede`, `mono`, `text-muted`, `section`, `page-wrap`, `detail-hero`, `spec-table`, `spec-row`, `skill-tags`, `stats`, `stat`. Introduce new class names only where no existing one fits.
 - **Files are read and written as UTF-8.** `Borís` must survive round-tripping.
 - **`src/data/roster.json` carries no timestamp** and is written with 2-space indent plus a trailing newline, so rebuilds produce no diff.

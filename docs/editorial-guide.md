@@ -86,3 +86,5 @@ technical ship specifications and the user's refit work while editing prose.
 Run the existing tests and build; inspect generated copy and title. The roster
 build regenerates src/data/roster.json, which may contain unrelated user changes:
 preserve those and do not stage that file without reviewing its provenance.
+
+Repository: `halr9000/the-campaign`. GitHub Pages and local base path: `/the-campaign/`.

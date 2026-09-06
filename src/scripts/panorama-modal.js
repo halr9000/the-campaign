@@ -201,7 +201,7 @@ function retryPanorama() {
 }
 
 if (modal) {
-  document.addEventListener('blacksite:open-panorama', (event) => {
+  document.addEventListener('campaign:open-panorama', (event) => {
     const { item, trigger } = event.detail ?? {};
     openPanorama(item, trigger);
   });

@@ -1,11 +1,11 @@
 import { defineConfig } from 'astro/config';
 
-const [owner = 'halr9000', repository = 'sw5e-blacksite'] = (process.env.GITHUB_REPOSITORY || 'halr9000/sw5e-blacksite').split('/');
+const [owner = 'halr9000', repository = 'the-campaign'] = (process.env.GITHUB_REPOSITORY || 'halr9000/the-campaign').split('/');
 const isGitHubPages = process.env.GITHUB_ACTIONS === 'true';
-const base = isGitHubPages ? `/${repository}` : '/blacksite';
+const base = isGitHubPages ? `/${repository}` : '/the-campaign';
 const site = isGitHubPages
   ? `https://${owner}.github.io${base}`
-  : 'https://neo.taileffc7.ts.net/blacksite';
+  : 'https://neo.taileffc7.ts.net/the-campaign';
 
 export default defineConfig({
   site,

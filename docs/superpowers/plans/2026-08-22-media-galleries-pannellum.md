@@ -61,9 +61,9 @@ import assert from 'node:assert/strict';
 import { getPanoramaConfig, normalizeMediaItem, normalizeMediaItems } from './media.js';
 
 test('defaults a media item to an image and resolves the deployment base path', () => {
-  assert.deepEqual(normalizeMediaItem({ src: '/media/photo.jpg', alt: 'Photo' }, '/blacksite/'), {
-    src: '/blacksite/media/photo.jpg',
-    preview: '/blacksite/media/photo.jpg',
+  assert.deepEqual(normalizeMediaItem({ src: '/media/photo.jpg', alt: 'Photo' }, '/the-campaign/'), {
+    src: '/the-campaign/media/photo.jpg',
+    preview: '/the-campaign/media/photo.jpg',
     alt: 'Photo',
     type: 'image',
     title: '',
@@ -79,9 +79,9 @@ test('preserves panorama metadata and preview override', () => {
     type: 'panorama',
     title: 'George Peabody Library',
     author: 'Matthew Petroff',
-  }, '/blacksite/');
+  }, '/the-campaign/');
   assert.equal(item.type, 'panorama');
-  assert.equal(item.preview, '/blacksite/media/panoramas/library-preview.jpg');
+  assert.equal(item.preview, '/the-campaign/media/panoramas/library-preview.jpg');
   assert.equal(item.title, 'George Peabody Library');
   assert.equal(item.author, 'Matthew Petroff');
 });
@@ -186,7 +186,7 @@ git commit -m "feat: add shared media descriptor helpers"
 
 **Interfaces:**
 - `PanoramaModal.astro` renders one `<dialog data-panorama-modal>` and accepts no props.
-- `window` event `blacksite:open-panorama` carries `{ item, trigger }`.
+- `window` event `campaign:open-panorama` carries `{ item, trigger }`.
 - `panorama-modal.js` exposes `openPanorama(item, trigger)` and `closePanorama()` internally; no page imports it directly.
 
 - [ ] **Step 1: Confirm the modal contract in the pure helper tests**
@@ -225,7 +225,7 @@ If the CSS references a different image filename, download that exact referenced
 
 Render a `<dialog>` with `data-panorama-modal`, a close button, `data-panorama-stage`, and `data-panorama-meta`. `panorama-modal.js` must:
 
-1. listen for `blacksite:open-panorama`;
+1. listen for `campaign:open-panorama`;
 2. store the trigger and call `showModal()`;
 3. add `document.body.dataset.modalOpen = 'true'` to lock scroll;
 4. load the local CSS once and append the local JS script once;
@@ -262,7 +262,7 @@ git commit -m "feat: add minimal self-hosted panorama viewer"
 **Interfaces:**
 - `<MediaGallery items={items} label="Descriptive gallery label" variant="card|detail" />`
 - `data-media-gallery` contains normalized JSON from `normalizeMediaItems()`.
-- A panorama launch button dispatches `blacksite:open-panorama` with the active normalized item and the button as `trigger`.
+- A panorama launch button dispatches `campaign:open-panorama` with the active normalized item and the button as `trigger`.
 
 - [ ] **Step 1: Add a gallery markup contract check to the build-facing test**
 
@@ -302,7 +302,7 @@ For each `[data-media-gallery]`:
 - after horizontal movement exceeds 24px and dominates vertical movement, call `preventDefault()` and set pointer capture;
 - on `pointerup`, change one item only when horizontal movement exceeds 48px;
 - do not attach the gesture listener to the outer `.carousel-track`;
-- dispatch `blacksite:open-panorama` with the current item and launch button.
+- dispatch `campaign:open-panorama` with the current item and launch button.
 
 - [ ] **Step 5: Add gallery/modal CSS**
 

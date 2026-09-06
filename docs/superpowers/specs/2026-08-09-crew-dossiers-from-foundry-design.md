@@ -195,7 +195,7 @@ render, so a member with no recorded languages simply has no Languages row.
 Styling reuses the existing `global.css` vocabulary — `plate`, `kicker`, `mono`, `rank`, `lede` —
 so the dossier reads as the same system as `/hangar/banshee`. No new design language is introduced.
 All internal links and asset paths go through `import.meta.env.BASE_URL`, since the site is served
-from `/blacksite` locally and `/sw5e-blacksite` on GitHub Pages.
+from `/the-campaign` locally and `/the-campaign` on GitHub Pages.
 
 ## Build wiring
 
