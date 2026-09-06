@@ -1,12 +1,45 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import MediaGallery from '../../components/MediaGallery.astro';
+import { gloriousChariotGallery as gallery, gloriousChariotSpecs, gloriousChariotAccess } from '../../data/glorious-chariot.js';
 import '../../styles/global.css';
-const gallery = [
-  { src: '/images/glorious-chariot.png', alt: 'The Glorious Chariot resting in its reinforced landing bay' },
-];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Layout title="Glorious Chariot" active="Hangar">
   <section class="detail-hero"><div class="page-wrap detail-grid"><div class="detail-copy"><p class="kicker">Hangar file 01 // ownership disputed</p><h1>Glorious<br />Chariot</h1><p class="lede">A luxury 3000-class space yacht built by SoroSuub, customised for Darga the Hutt, and acquired by us after his death. The handover was not peaceful.</p><div class="stamp">GLORIOUS CHARIOT<br />STATUS: OPERATIONAL / PRIVATEER<br />CREW: 1 + PASSENGERS: 10<br />CURRENT OWNER: THE CREW, APPARENTLY</div></div><div class="detail-visual ship-file-gallery"><MediaGallery items={gallery} label="Glorious Chariot gallery" variant="detail" /></div></div></section>
   <section class="section"><div class="page-wrap detail-grid"><div><p class="kicker">Manifest</p><h2>Built for decadence.<br />Refitted for survival.</h2><p class="lede" style="margin-top:24px">Darga’s original interior was once very nice. Then it became a den of iniquity, a maintenance problem, and finally our responsibility. We kept the useful parts, removed the rest, and added armour where the hull looked too optimistic.</p><div class="spec-table"><div class="spec-row"><span>Class</span><strong>Luxury 3000 space yacht</strong></div><div class="spec-row"><span>Capacity</span><strong>1 crew / 10 passengers</strong></div><div class="spec-row"><span>Cargo</span><strong>100 tons, plus whatever Maurice refuses to leave behind</strong></div><div class="spec-row"><span>Hyperdrive</span><strong>Class 2 / backup class 14</strong></div><div class="spec-row"><span>Defence</span><strong>Shields, armour, flush hardpoints, plausible deniability</strong></div><div class="spec-row"><span>Acquisition</span><strong>Darga died. We took the keys.</strong></div></div></div><div class="plate about-card"><p class="kicker">Crew assessment</p><h3>“It has a cargo hatch now.”</h3><p style="margin-top:20px">The Chariot is our showpiece, our refuge, and the clearest sign that subtlety did not survive the handover. It carries ten passengers, a serious amount of kit, and the confidence of a ship that now has a properly sized landing pad.</p><p>Do not ask what happened to the previous owner. The answer is in the travelogue.</p></div></div></section>
+  <section class="section" aria-labelledby="chariot-spec-title">
+    <div class="page-wrap">
+      <div class="section-head">
+        <div><p class="kicker">Technical register // crew refit</p><h2 id="chariot-spec-title">Glorious Chariot specification</h2></div>
+        <p>A fifty-metre yacht built around people: upright passageways, reachable controls and room to move in flight gear. Darga’s taste in furniture did not set the dimensions of the crew stations.</p>
+      </div>
+      <div class="detail-grid">
+        <div>
+          <h3>Vessel particulars</h3>
+          <dl class="spec-table">
+            {gloriousChariotSpecs.map(([label, value]) => <div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        </div>
+        <div>
+          <h3>Human-scale access</h3>
+          <p style="margin-top:20px">The crew’s refit calls for ordinary humanoid clearances throughout occupied spaces. The boarding hatch sits within the pressure hull, ahead of the starboard engine pod, with an inset vestibule and a ramp clear of the nacelle.</p>
+          <dl class="spec-table">
+            {gloriousChariotAccess.map(([label, value]) => <div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+          <p style="margin-top:20px">These access dimensions are crew refit requirements. Oversized cargo needs separate handling; the personnel ramp is not the measure of the hold.</p>
+          <a class="button secondary" style="margin-top:20px" href={`${base}/documents/glorious-chariot-spec-sheet.md`} download>Download spec sheet ↓</a>
+        </div>
+      </div>
+      <div class="plate about-card" style="margin-top:32px">
+        <p class="kicker">Flightline inspection</p><h3>Atmospheric service leaves a mark.</h3>
+        <p style="margin-top:20px">Repeated descents have dulled the ivory finish. The nose and lower hull carry darker thermal protection; exposed panels show heat staining, fine chips and ingrained grime. The engine collars are discoloured, the ramp treads scuffed. Pressure seals, viewports and landing gear remain service items, checked before departure. Looking expensive is optional. Holding atmosphere is not.</p>
+      </div>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  dt { color: var(--muted); font: 10px var(--font-mono); text-transform: uppercase; }
+  dd { margin: 0; color: var(--bone); overflow-wrap: anywhere; }
+</style>
