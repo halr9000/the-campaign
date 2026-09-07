@@ -107,3 +107,17 @@ own card anchor. Nested image-gallery controls must remain independent.
 
 About should explain the group and authorship without time-specific blog details
 such as Deech's imprisonment.
+
+## Reading layout
+
+Roster previews must show their paragraph without a fixed-height fade or clipped
+text. Character-page quotes use distinct, readable blockquotes; keep their
+approved wording. Keep an anchored roster return link and previous/next character
+navigation. Ship reference pages open with an image linked to the full gallery;
+retain all reference sections below. The homepage awaits group imagery selected
+by Hal. Do not substitute a ship-led redesign for that decision.
+
+Discord attachment browsing is a local-only tool. Its generated data and pages
+belong under artifacts/discord-gallery, never public/, src/, or Git history.
+Only reusable tools may be committed. Selected images still need Hal's choice
+before being added to the website.

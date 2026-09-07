@@ -7,11 +7,11 @@ import { getRoster, dossierRole } from '../../lib/roster.js';
 
 export async function getStaticPaths() {
   const crew = await getRoster();
-  return crew.map((member) => ({ params: { slug: member.slug }, props: { member } }));
+  return crew.map((member, index) => ({ params: { slug: member.slug }, props: { member, previous: crew[(index - 1 + crew.length) % crew.length], next: crew[(index + 1) % crew.length] } }));
 }
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const { member } = Astro.props;
+const { member, previous, next } = Astro.props;
 const { sheet } = member;
 const { Content } = await render(member.entry);
 const heading = dossierRole(member.role, sheet);
@@ -25,7 +25,8 @@ const facts = [
 ].filter(Boolean);
 ---
 <Layout title={member.displayName} active="Crew Roster">
-  <section class="detail-hero">
+  <section class="detail-hero crew-detail">
+    <div class="page-wrap"><a class="card-link" href={`${base}crew/#${member.slug}`}>← Back to roster</a></div>
     <div class="page-wrap dossier-grid">
       <div class:list={['dossier-portrait', member.gallery.length > 0 ? 'has-image' : '']}>
         {member.gallery.length > 0
@@ -63,7 +64,11 @@ const facts = [
 
   <section class="section">
     <div class="page-wrap">
-      <p class="dossier-back"><a class="card-link" href={`${base}crew/#${member.slug}`}>← BACK TO ROSTER</a></p>
+      <nav class="crew-pagination" aria-label="Browse characters">
+        <a href={`${base}crew/${previous.slug}/`}><span>Previous character</span><strong>← {previous.displayName}</strong></a>
+        <a href={`${base}crew/#${member.slug}`}>Back to roster</a>
+        <a href={`${base}crew/${next.slug}/`}><span>Next character</span><strong>{next.displayName} →</strong></a>
+      </nav>
     </div>
   </section>
 </Layout>

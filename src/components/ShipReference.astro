@@ -1,9 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MediaGallery from './MediaGallery.astro';
+import { normalizeMediaItems } from '../lib/media.js';
 import '../styles/global.css';
 const { ship } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const leadImage = normalizeMediaItems(ship.gallery.slice(0, 1), import.meta.env.BASE_URL)[0];
 const sections = [
   ['overview', 'Overview'], ['production', 'Production information'],
   ['specifications', 'Technical specifications'], ['history', 'History in our campaign'],
@@ -12,10 +14,12 @@ const sections = [
 ];
 ---
 <Layout title={ship.name} active="Hangar">
-  <section class="detail-hero"><div class="page-wrap">
+  <section class="detail-hero"><div class="page-wrap ship-intro"><div class="ship-intro-copy">
     <a class="card-link" href={`${base}/hangar/#${ship.slug}`}>← Back to hangar</a>
     <p class="kicker" style="margin-top:24px">{ship.type}</p>
     <h1>{ship.name}</h1><p class="lede" style="margin-top:24px">{ship.summary}</p>
+  </div>
+    {leadImage && <figure class="ship-lead"><a href="#gallery" aria-label={`View ${ship.name} gallery and plans`}><img src={leadImage.preview} alt={leadImage.alt} fetchpriority="high" /></a><figcaption><a href="#gallery">View gallery and plans ↓</a></figcaption></figure>}
   </div></section>
   <div class="page-wrap ship-reference">
     <nav class="ship-contents" aria-label={`${ship.name} contents`}>
@@ -43,6 +47,13 @@ const sections = [
   </div>
 </Layout>
 <style>
+  .ship-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: center; }
+  .ship-intro h1 { font-size: clamp(44px, 5.5vw, 84px); overflow-wrap: anywhere; }
+  .ship-lead { margin: 0; min-width: 0; }
+  .ship-lead img { display: block; width: 100%; height: clamp(240px, 32vw, 430px); object-fit: contain; background: #08090a; }
+  .ship-lead figcaption { padding-top: 12px; font-size: 14px; }
+  @media (max-width: 800px) { .ship-intro { grid-template-columns: minmax(0, 1fr); gap: 28px; } .ship-lead img { height: 260px; } }
+
   .ship-reference { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; padding-bottom: 64px; }
   .ship-contents { align-self: start; position: sticky; top: 100px; border-top: 2px solid var(--orange); padding-top: 18px; }
   .ship-contents h2 { font-size: 20px; margin-bottom: 16px; }

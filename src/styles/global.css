@@ -322,3 +322,26 @@ p { margin: 0; }
 }
 
 [data-record-card] { scroll-margin-top: 96px; }
+
+/* Character reading and navigation */
+.crew-info .bio { height: auto; overflow: visible; font-size: 16px; line-height: 1.7; padding-top: 20px; }
+.crew-info .bio::after { display: none; }
+.crew-info .species { font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+.crew-detail .dossier-grid { margin-top: 28px; }
+.dossier-body { font-size: 18px; line-height: 1.8; max-width: 65ch; }
+.dossier-body blockquote { margin: 28px 0; padding: 20px 24px; border-left: 3px solid var(--orange); background: var(--plate); color: var(--bone); font-size: clamp(20px, 2vw, 26px); line-height: 1.5; }
+.dossier-body blockquote p { margin: 0; }
+.crew-pagination { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; border-top: 1px solid var(--seam); padding-top: 24px; }
+.crew-pagination a { padding: 12px 0; }
+.crew-pagination span { display: block; color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+.crew-pagination strong { color: var(--orange); font-weight: 600; }
+.crew-pagination a:last-child { text-align: right; }
+@media (max-width: 600px) {
+  .crew-detail .dossier-portrait, .crew-detail .dossier-portrait .media-gallery-viewport, .crew-detail .dossier-portrait .media-gallery-image { min-height: 0; }
+  .crew-detail .dossier-portrait .media-gallery-image { height: 320px; object-fit: contain; }
+  .crew-detail .dossier-portrait { min-height: 160px; }
+  .dossier-body { font-size: 17px; }
+  .dossier-body blockquote { padding: 18px; }
+  .crew-pagination { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .crew-pagination a:nth-child(2) { grid-row: 2; grid-column: 1 / -1; text-align: center; }
+}
