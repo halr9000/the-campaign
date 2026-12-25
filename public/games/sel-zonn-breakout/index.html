@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111b20"><title>Sel Zonn Breakout • Dawn of Defiance</title><link rel="stylesheet" href="style.css"><script defer src="engine.js"></script><script defer src="game.js"></script></head>
+<body><main>
+<header class="rail"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m19 3 14 8-6 3-8-5-9 6v11l-5-3V12zm16 12v14l-16 9-15-9 6-3 9 5 10-6v-7zm-17-3 8 5v7l-7 4-7-4v-8z" fill="currentColor"/></svg><span>Dawn of Defiance</span></div><div class="registry">Station arcade <b>01</b></div></header>
+<section id="menu" aria-label="Crew selection">
+<div class="brief"><p class="edition">SEL ZONN STATION <i></i> BRENTAAL IV</p><h1>SEL ZONN<br><span>BREAKOUT</span></h1><p class="lead">An Imperial patrol is closing in. Get Maya through three station decks and onto the <em>Banshee</em>.</p><div class="picker"><div class="picker-label"><strong>Choose your lead</strong><span id="count">01 / 06</span></div><div id="roster" aria-label="Playable crew"></div></div><button id="launch" class="primary">Start breakout <span>→</span></button></div>
+<div class="hero-preview"><div class="notch tl"></div><div class="notch br"></div><div class="hero-ground"></div><img id="hero-art" src="art/morkk-portrait.webp" alt=""><div class="character"><span id="role">Vanguard</span><h2 id="hero-name">Morkk</h2><p><b id="power-name">Bulwark</b><span id="power-info"></span></p><span id="weapon"></span></div></div>
+</section>
+<section id="play" hidden aria-label="Live game">
+<div class="deckline"><div><span id="sector">01 / 03</span><h2 id="deck-name">Observation concourse</h2></div><button id="pause" class="minor" aria-label="Pause game">Ⅱ <span>Pause</span></button></div>
+<div class="stage"><canvas id="screen" width="1000" height="530" tabindex="0" aria-label="Sel Zonn Station playfield. Move with WASD or arrow keys. Hold Space to attack, F for your ability and E to interact. Read the objective below."></canvas>
+
+<div id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-text" hidden><div class="modal"><small id="overlay-k"></small><h2 id="overlay-title"></h2><p id="overlay-text"></p><button class="primary" id="resume"></button><button class="secondary" id="change">Choose crew</button></div></div></div>
+<div id="signal" aria-hidden="true"><strong></strong><span></span></div><div class="objective"><div class="beacon">◇</div><div><span id="goal-type">OBJECTIVE</span><strong id="goal"></strong></div><button id="use" class="use"><kbd>E</kbd> Interact</button></div>
+<div class="hud"><div class="vitals"><span id="runner-name">Morkk</span><meter id="hp" min="0" max="10" value="10"></meter></div><div class="vitals"><span>Maya</span><meter id="mh" min="0" max="9" value="9"></meter></div><div class="powerstat"><span id="skill-label">Bulwark</span><b id="skill-state">Ready</b></div><span class="timer" id="time">0:00</span></div>
+<div class="touch" aria-label="Touch controls"><div id="pad" aria-label="Movement pad. Drag to move"><span>▲</span><i>◀</i><b id="nub"></b><i>▶</i><span>▼</span></div><div class="actions"><button id="ability">Ability</button><button id="fire">Fire / strike</button></div></div>
+<div class="controls"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</span><span><kbd>Space</kbd> Hold to attack</span><span><kbd>F</kbd> Ability</span><span><kbd>E</kbd> Interact</span><span><kbd>Esc</kbd> Pause</span></div>
+</section><p class="sr" id="live" role="status" aria-live="polite"></p>
+<footer><span>Unofficial campaign arcade</span><div class="preferences"><button class="pref" id="touch-toggle" aria-pressed="false">Touch controls: auto</button><button class="pref" id="motion" aria-pressed="false">Reduced motion: off</button></div></footer>
+</main></body></html>

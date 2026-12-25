@@ -1,0 +1,73 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/global.css';
+import catalog from '../../data/games.json';
+import { getGames } from '../../lib/games.js';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const games = getGames(catalog, base);
+---
+<Layout title="Games" active="Games">
+  <div class="page-wrap games-page">
+    <header class="games-header">
+      <h1>Games</h1>
+      <p class="lede">Play browser games inspired by our Dawn of Defiance adventures, starring the characters from our table.</p>
+    </header>
+    {games.length === 0 ? (
+      <section class="games-empty" aria-labelledby="empty-title">
+        <div class="empty-art" aria-hidden="true">
+          <svg viewBox="0 0 240 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M59 44h122l25 24 9 45-9 12h-22l-25-25H81l-25 25H34l-9-12 9-45 25-24Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M65 65h14v14h14v14H79v14H65V93H51V79h14V65Z" fill="currentColor"/>
+            <path d="M153 75h12v12h-12zm16-16h12v12h-12zm0 32h12v12h-12zm16-16h12v12h-12z" fill="currentColor"/>
+            <path d="M117 30h6v6h-6zm0-16h6v10h-6z" fill="currentColor" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="empty-copy">
+          <h2 id="empty-title">No games published yet.</h2>
+          <p>We're making the first one.</p>
+          <a class="games-link" href={`${base}crew/`}>Meet the crew <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </section>
+    ) : (
+      <ul class="games-list" aria-label="Published games">
+        {games.map(game => (
+          <li>
+            <article class="game-release">
+              {game.image && <img src={game.image} alt="" loading="lazy" width="640" height="360" />}
+              <div class="game-copy">
+                <h2>{game.title}</h2>
+                <p>{game.description}</p>
+                <a class="games-link" href={game.href} aria-label={`Play ${game.title}`}>Play game <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .games-page { padding-block: clamp(3rem, 7vw, 6rem); min-height: 65vh; }
+  .games-header { max-width: 65ch; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .games-header h1 { font-size: clamp(3.5rem, 10vw, 6rem); letter-spacing: .025em; }
+  .games-header p { margin-top: 1.5rem; font-size: clamp(1.125rem, 2vw, 1.25rem); }
+  .games-empty { display: grid; grid-template-columns: minmax(180px, .6fr) minmax(0, 1.4fr); align-items: center; gap: clamp(1.5rem, 5vw, 4rem); background: var(--plate); border: 1px solid var(--seam); border-radius: 4px; padding: clamp(1.5rem, 5vw, 4rem); max-width: 62rem; }
+  .empty-art { color: var(--orange); max-width: 240px; width: 100%; }
+  .empty-art svg { display: block; width: 100%; height: auto; }
+  .games-empty h2, .game-release h2 { text-transform: none; letter-spacing: normal; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; }
+  .games-empty p, .game-release p { color: var(--sand); font-size: 1.125rem; line-height: 1.65; max-width: 60ch; margin-top: .875rem; }
+  .games-link { display: inline-flex; gap: .75rem; align-items: center; min-height: 44px; margin-top: 1.25rem; padding: .625rem 1rem; background: #d97847; color: #1c1c1e; font-size: 1.125rem; font-weight: 700; border-radius: 4px; }
+  .games-link:hover { background: #ed956a; }
+  .games-link:focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; }
+  .games-list { padding: 0; margin: 0; list-style: none; display: grid; gap: 1.75rem; }
+  .game-release { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--seam); background: var(--plate); border-radius: 4px; overflow: hidden; }
+  .game-release:has(img) { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
+  .game-release img { width: 100%; height: 100%; aspect-ratio: 16/9; object-fit: cover; background: #111; }
+  .game-copy { padding: clamp(1.5rem, 4vw, 3rem); align-self: center; }
+  @media(max-width: 640px) {
+    .games-empty, .game-release:has(img) { grid-template-columns: minmax(0, 1fr); }
+    .empty-art { max-width: 148px; }
+  }
+</style>
