@@ -6,8 +6,15 @@ import { getGames } from '../../lib/games.js';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const games = getGames(catalog, base);
+const social = {
+  title: 'Dawn of Defiance: Campaign Games',
+  description: 'Play browser games inspired by our Dawn of Defiance adventures, starring the six heroes from our SW5e campaign.',
+  url: 'https://halr9000.com/the-campaign/games/',
+  image: 'https://halr9000.com/the-campaign/games/social.jpg',
+  alt: 'The six Dawn of Defiance heroes in a station concourse: Morkk, Deech, Dax, DV-8, Maurice and Kreia.',
+};
 ---
-<Layout title="Games" active="Games">
+<Layout title="Games" active="Games" social={social}>
   <div class="page-wrap games-page">
     <header class="games-header">
       <h1>Games</h1>

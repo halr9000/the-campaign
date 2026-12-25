@@ -38,3 +38,13 @@ Example manifest entry (illustrative, not a published game):
 The build rejects duplicate slugs, missing exported entry points, and missing
 manifest thumbnails rather than publishing broken game links. An empty manifest
 shows an honest empty gallery.
+
+## Link previews
+
+Each game should ship an original 1200 x 630 JPEG social card, named social.jpg,
+and include Open Graph and Twitter/X large-image tags directly in the static
+index.html head. Use absolute, public HTTPS canonical and image URLs under
+https://halr9000.com/the-campaign/games/<slug>/, with title, description,
+image alt text and dimensions. Relative paths remain appropriate for gameplay
+assets. The gallery has its own static social card. Verify the deployed HTML
+and image response; link preview services can cache old metadata.
