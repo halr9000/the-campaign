@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Imeici Spire — Dawn of Defiance">
 <meta name="twitter:description" content="Fight your way up Coruscant's Imperial tower.">
 <meta name="twitter:image" content="https://halr9000.com/the-campaign/games/imeici-spire/social.jpg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="app">
@@ -29,6 +29,7 @@
    <div id="hero-show" class="hero-show"><img id="feature" alt="" src="assets/morkk/attack.png"><div class="hero-spec"><span id="hero-role">BRUISER</span><h2 id="hero-name">Morkk</h2><p id="hero-desc">Wide axe strikes. Slam the floor and launch everyone nearby.</p></div></div>
   </div>
   <div id="roster" class="roster" role="group" aria-label="Choose a rebel"></div>
+  <p class="help"><strong>Gamepad:</strong> Left stick / D-pad move and select · A jump / confirm · X attack · Y special · B dash · Menu / Start pause. <span id="pad-status" role="status">Press any button to connect a controller.</span></p>
   <p class="help"><strong>Keyboard:</strong> A/D or ←/→ move · W/↑ jump · Space attack · F special · Shift dash · Esc pause. <strong>Touch:</strong> onscreen controls. Hold attack for combos.</p>
  </section>
  <section id="game" class="game" hidden aria-label="Imeici Spire game">
@@ -38,7 +39,7 @@
    <div class="scorehud"><span id="combo">0 HIT</span><strong id="score">0</strong><span id="remaining">3 enemies</span></div>
   </div>
   <div class="arena" id="arena">
-   <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard or touch controls." width="1170" height="650"></canvas>
+   <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard, gamepad or touch controls." width="1170" height="650"></canvas>
    <div id="announcement" role="status" class="sr"></div>
    <div class="ability-strip"><span id="special-label">F · Predator slam</span><span id="special-status">READY</span><span id="dash-status">SHIFT · DASH READY</span></div>
    <div id="modal" class="modal" hidden><div id="modal-body" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><h2 id="modal-title"></h2><p id="modal-text"></p><div id="modal-buttons"></div></div></div>
@@ -47,10 +48,10 @@
    <div class="move"><button data-key="left" aria-label="Move left">◀</button><button data-key="right" aria-label="Move right">▶</button><button data-key="jump" aria-label="Jump">↑ Jump</button></div>
    <div class="actions"><button data-key="dash">Dash</button><button data-key="special" class="power">Special</button><button data-key="attack" class="attack">Attack</button></div>
   </div>
-  <p class="game-note">Clear each floor, then move to the green-lit lift. Hold Space for a three-hit chain · F special · Shift dash.</p>
+  <p id="game-note" class="game-note">Clear each floor, then move to the green-lit lift. Hold Space for a three-hit chain · F special · Shift dash.</p>
  </section>
  <footer>Unofficial campaign fan game · Original environment art · <a href="../">Campaign games</a></footer>
 </main>
-<script src="engine.js"></script><script src="game.js"></script>
+<script src="engine.js"></script><script src="gamepad.js?v=2"></script><script src="game.js?v=2"></script>
 </body>
 </html>
