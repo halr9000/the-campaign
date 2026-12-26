@@ -18,7 +18,8 @@
 <meta name="twitter:title" content="Imeici Spire - Dawn of Defiance">
 <meta name="twitter:description" content="Fight your way to the roof of Coruscant's Imperial tower.">
 <meta name="twitter:image" content="https://halr9000.com/the-campaign/games/imeici-spire/social.jpg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="app">
@@ -50,11 +51,11 @@
     <div id="special-meter" class="special-meter" role="progressbar" aria-label="Special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-ready="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></div>
     <span id="special-label" class="sr">Predator slam</span><span id="special-status" class="sr">Charged</span><span id="dash-status" hidden></span>
    </div>
-   <div class="floorhud"><span id="floor" class="sr">012</span><strong id="stage-name" class="sr">Loading platform</strong><div class="floorsteps" id="steps" aria-label="Five floors"></div><span id="remaining" class="sr">3 enemies</span></div>
+   <div class="floorhud"><span id="floor" class="sr">012</span><strong id="stage-name" class="sr">Loading platform</strong><div class="floorsteps" id="steps" aria-label="Five floors"></div><div id="loot-hud" class="loot-hud" role="list" aria-label="Current loot" hidden></div><span id="remaining" class="sr">3 enemies</span></div>
    <div class="scorehud"><strong id="score" class="sr" aria-label="Score">0</strong><span id="combo" class="sr"></span></div>
   </div>
   <div class="arena" id="arena">
-   <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard, gamepad or touch controls." width="1170" height="650"></canvas>
+   <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard, gamepad or touch controls." width="1536" height="790"></canvas>
    <div id="announcement" role="status" class="sr"></div>
    <div id="modal" class="modal" hidden><div id="modal-body" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><h2 id="modal-title"></h2><p id="modal-text"></p><div id="modal-buttons"></div><div id="modal-extras"></div></div></div>
   </div>
@@ -63,6 +64,6 @@
  </section>
 
 </main>
-<script src="poses.js?v=8"></script><script src="engine.js?v=8"></script><script src="gamepad.js?v=8"></script><script src="game.js?v=8"></script>
+<script src="poses.js?v=9"></script><script src="engine.js?v=9"></script><script src="gamepad.js?v=9"></script><script src="game.js?v=9"></script>
 </body>
 </html>

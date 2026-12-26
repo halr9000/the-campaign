@@ -5,7 +5,7 @@
 const buttons=Object.freeze({jump:0,dash:1,attack:2,special:3,block:6,grab:5,heavy:7,pause:9,up:12,down:13,left:14,right:15,confirm:0,back:1});
 const buttonNames=Object.freeze({0:'A',1:'B',2:'X',3:'Y',5:'RB',6:'LT',7:'RT',9:'Menu'});
 const label=action=>buttonNames[buttons[action]]||'';
-const reference=Object.freeze([['Direction','Stick / D-pad'],['Jump',label('jump')],['Attack',label('attack')],['Special',label('special')],['Shield',label('block')],['Grab',label('grab')],['Smash · hold/release',label('heavy')+' / R Stick'],['Dodge',label('dash')],['Pause / Controls',label('pause')],['Confirm / Back',label('confirm')+' / '+label('back')]]);
+const reference=Object.freeze([['Direction','Stick / D-pad'],['Jump',label('jump')],['Attack',label('attack')],['Special',label('special')],['Defense',label('block')],['Grab',label('grab')],['Smash · hold/release',label('heavy')+' / R Stick'],['Mobility',label('dash')],['Pause / Controls',label('pause')],['Confirm / Back',label('confirm')+' / '+label('back')]]);
 const down=(pad,i)=>!!(pad?.buttons?.[i]?.pressed||(pad?.buttons?.[i]?.value??0)>.55);
 function stick(x=0,y=0,dead=.21){const m=Math.hypot(x,y);if(m<=dead)return {x:0,y:0};const n=Math.min(1,(m-dead)/(1-dead));return{x:x/m*n,y:y/m*n}}
 function sample(pad){if(!pad)return {connected:false,x:0,y:0,aimX:0,aimY:0,held:{},pressed:{},active:false};

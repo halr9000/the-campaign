@@ -51,3 +51,35 @@ html[data-input=touch] .touch{display:flex}html[data-input=touch] #special-meter
  .modal[data-mode=pause] #modal-body:has(#controls[open]) .control-row kbd{font-size:14px;min-width:62px;padding:4px}
 }
 .result-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 25px;text-align:center;margin:0 0 20px}.result-stats div{padding:4px 3px;background:transparent}.result-stats .result-main{flex:1 1 100%;padding:5px 0 10px}.result-stats .result-main dd{font-size:clamp(42px,6vw,64px);margin:0;display:flex;justify-content:center;align-items:center;gap:8px}.best-mark{display:inline-flex;color:#ffd17e}.best-mark svg{width:34px;height:34px}.result-stats div:not(.result-main) dd{font-size:25px;color:#dcebf5}.result-stats dt{font-size:17px}
+
+/* Inventory uses the same item silhouette and colour in reward, HUD and summary.
+   Noninteractive icons don't compete with actions or put prose into combat. */
+.floorhud{display:flex;align-items:center;gap:14px}
+.loot-hud,.result-loot{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
+.loot-token{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:4px;border:1px solid var(--rarity);background:#0b1827;box-shadow:inset 0 0 0 1px #263952;border-radius:7px}
+.loot-token[data-group=Technique]{border-radius:50%}
+.loot-token[data-group=Rig]{border-radius:5px 5px 12px 12px}
+.loot-token[data-group=Supply]{border-radius:9px}
+.loot-token[data-group=Grenade]{border-radius:11px}
+.loot-token .loot-icon{width:100%;height:100%}
+.result-loot{justify-content:center;gap:10px;flex-wrap:wrap;margin:-6px auto 17px}
+.result-loot .loot-token{width:49px;height:49px;padding:7px;border-width:2px}
+.result-loot .loot-token[data-status=replaced],.result-loot .loot-token[data-status=spent]{opacity:.52;border-style:dashed}
+@media(max-width:680px){.floorhud{gap:12px}.loot-hud{gap:3px}.loot-hud .loot-token{width:29px;height:29px;padding:3px}.result-loot .loot-token{width:44px;height:44px}}
+@media(max-width:350px){.floorhud{gap:5px}.floorhud .floorsteps{gap:3px}.floorhud .floorsteps i{width:7px;height:7px}.loot-hud .loot-token{width:25px;height:25px;padding:2px}}
+@media(max-height:520px) and (orientation:landscape){.floorhud{gap:10px}.loot-hud{gap:3px}.loot-hud .loot-token{width:29px;height:29px;padding:3px}.result-loot{margin:0 auto 10px}.result-loot .loot-token{width:37px;height:37px;padding:5px}}
+
+.reward-icon{width:68px;height:68px;padding:5px}
+@media(max-width:680px){.reward-icon{width:57px;height:57px;padding:4px}}
+@media(max-height:520px) and (orientation:landscape){.reward-icon{width:52px;height:52px;padding:4px}}
+
+/* Keep the inventory and both result actions visible on short landscape displays. */
+@media(max-height:520px) and (orientation:landscape){
+ .modal:is([data-mode=won],[data-mode=lost]) #modal-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(164px,220px);gap:9px 18px;align-items:center}
+ .modal:is([data-mode=won],[data-mode=lost]) #modal-title{grid-column:1/-1;margin:0}
+ .modal:is([data-mode=won],[data-mode=lost]) .result-stats{grid-column:1;margin:0}
+ .modal:is([data-mode=won],[data-mode=lost]) .result-loot{grid-column:1;margin:0}
+ .modal:is([data-mode=won],[data-mode=lost]) #modal-buttons{grid-column:2;grid-row:2/span 2}
+ .modal:is([data-mode=won],[data-mode=lost]) #modal-extras:empty{display:none}
+ .modal:is([data-mode=won],[data-mode=lost]) .result-stats .result-main dd{font-size:46px}
+}
