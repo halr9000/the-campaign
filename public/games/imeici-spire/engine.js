@@ -1,0 +1,213 @@
+// Imeici Spire: fixed-step arcade rigid-body and constraint physics.
+// Coordinates are world-space pixels; actor y is the foot position.
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Spire=api})(globalThis,()=>{
+'use strict';
+const W=1170,H=650,FLOOR=558,STEP=1/60,GRAV=1770;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,sign=(n)=>n<0?-1:1;
+const heroes=[
+ {id:'morkk',name:'Morkk',role:'Bruiser',hp:148,speed:300,damage:28,range:137,color:'#f8a75b',power:'Predator slam',desc:'Wide axe strikes. Slam the floor and launch everyone nearby.',kind:'melee',size:124},
+ {id:'deech',name:'Deech',role:'Duelist',hp:118,speed:355,damage:25,range:135,color:'#ffdc38',power:'Stormblade rush',desc:'Rapid saber combos and a powerful lunging strike.',kind:'melee',size:116},
+ {id:'dax',name:'Dax',role:'Marksman',hp:112,speed:333,damage:20,range:430,color:'#53dfff',power:'Holo burst',desc:'Rapid blaster shots; a holographic shockwave scatters pursuers.',kind:'rifle',size:112},
+ {id:'dv-8',name:'DV-8',role:'Heavy gunner',hp:140,speed:274,damage:23,range:440,color:'#ff8d43',power:'System overload',desc:'Heavy blaster fire and a disabling electrical shockwave.',kind:'rifle',size:116},
+ {id:'maurice',name:'Maurice',role:'Armortech',hp:130,speed:303,damage:31,range:315,color:'#ffb670',power:'Jetpack assault',desc:'Hand cannon recoil, rocket-assisted aerial strikes.',kind:'cannon',size:121},
+ {id:'kreia',name:'Kreia',role:'Force caster',hp:106,speed:323,damage:22,range:300,color:'#db9dff',power:'Force tempest',desc:'Ranged telekinetic pulses; hurl enemies into each other.',kind:'force',size:115}
+];
+const stages=[
+ {name:'Loading platform',level:12,tag:'WORK CREW',desc:'Break through the security cordon.',tint:'#e09a62',enemies:[['guard',500],['guard',750],['tech',935]],props:[[375,'crate'],[620,'crate'],[890,'glass']],platforms:[[272,425,410],[810,425,940],[405,300,560]]},
+ {name:'Crystalline overlook',level:47,tag:'SECURITY CHECK',desc:'Clear the inspection deck.',tint:'#6cb9df',enemies:[['guard',420],['rifle',820,420],['guard',810],['tech',1010]],props:[[310,'glass'],[600,'crate'],[917,'glass']],platforms:[[212,425,390],[735,420,905],[565,288,760]]},
+ {name:'Engineering lab',level:93,tag:'RESTRICTED',desc:'Recover the engineering data.',tint:'#87e5bb',enemies:[['tech',380],['rifle',650,435],['guard',740],['guard',990],['rifle',1000,420]],props:[[270,'console'],[520,'glass'],[812,'console'],[940,'crate']],platforms:[[220,420,380],[550,435,740],[886,420,1040],[365,290,535]]},
+ {name:'Inquisitorium',level:157,tag:'LOCKDOWN',desc:'Get past the security commander.',tint:'#e06f88',enemies:[['guard',365],['rifle',830,430],['tech',790],['elite',970]],props:[[280,'crate'],[665,'glass'],[880,'console']],platforms:[[250,418,430],[786,430,966],[435,280,600]]},
+ {name:'Rooftop extraction',level:200,tag:'EXTRACTION',desc:'Hold the landing zone and escape.',tint:'#c5a5ed',enemies:[['guard',400],['rifle',820,417],['guard',710],['elite',940],['tech',1040]],props:[[315,'crate'],[635,'crate'],[845,'glass']],platforms:[[225,430,385],[743,417,940],[385,295,570]]}
+];
+const reserves=[
+ [['guard',1040],['tech',920],['guard',125]],
+ [['rifle',1035],['guard',150],['tech',260],['guard',900]],
+ [['guard',1050],['tech',150],['rifle',825],['rifle',210]],
+ [['elite',1050],['guard',125],['tech',225],['rifle',810]],
+ [['elite',1010],['guard',125],['tech',260],['rifle',860],['guard',700]]
+];
+const gaps={2:[497,582],3:[590,684],4:[610,715]};
+const types={guard:{hp:68,speed:169,damage:14,range:65,wind:.35,cd:.76},tech:{hp:54,speed:218,damage:12,range:66,wind:.26,cd:.61},rifle:{hp:58,speed:130,damage:12,range:415,wind:.43,cd:1.06},elite:{hp:205,speed:170,damage:24,range:94,wind:.44,cd:.93}};
+const upgrades=[
+ {id:'impact',name:'Impact drive',desc:'+35% knockback. Turn enemies into projectiles.',color:'#fead63'},
+ {id:'tempo',name:'Accelerator',desc:'Faster attack recovery and movement.',color:'#7de8ff'},
+ {id:'surge',name:'Power reservoir',desc:'30% shorter special cooldown; +12 damage.',color:'#c9a2ff'},
+ {id:'armor',name:'Armor patch',desc:'Restore 32 health and raise max health by 20.',color:'#8cf0c4'},
+ {id:'launch',name:'Gravity shear',desc:'More launch force and a higher jump.',color:'#ecdc80'},
+ {id:'edge',name:'Precision tuning',desc:'Increase all attack damage by 25%.',color:'#f3898e'}
+];
+function rng(s){s.seed=(1664525*s.seed+1013904223)>>>0;return s.seed/4294967296}
+function emit(s,k,opts={}){s.events.push({k,...opts});}
+function newState(heroId='morkk',seed=1234){
+ const h=heroes.find(x=>x.id===heroId)||heroes[0];
+ const s={hero:h,seed:seed>>>0,stage:0,time:0,stageTime:0,mode:'run',p:{x:115,y:FLOOR,vx:0,vy:0,dir:1,hp:h.hp,maxHp:h.hp,ground:true,inv:0,atk:0,dash:0,dashCd:0,specialCd:0,chain:0,chainTimer:0,attackAnim:0,jumpHold:0,jumps:0},enemies:[],props:[],shots:[],ragdolls:[],debris:[],particles:[],events:[],score:0,ko:0,combo:0,comboTimer:0,bestCombo:0,broken:0,clear:false,upgrades:{impact:0,tempo:0,surge:0,armor:0,launch:0,edge:0},choice:[],nextId:0,hitstop:0,shake:0,transition:0,prev:{},toast:'',toastTime:0,quality:0};
+ loadStage(s,0);return s;
+}
+function spawn(s,list){
+ return list.map(([type,x,y=FLOOR],j)=>({id:++s.nextId,type,x,y,vx:0,vy:0,dir:-1,ground:true,hp:types[type].hp+(s.stage>2&&type==='guard'?8:0),maxHp:types[type].hp+(s.stage>2&&type==='guard'?8:0),stun:0,cd:.5+j*.15,wind:0,flash:0,angle:0,impact:0,active:false,arrival:.38+j*.08}))
+}
+function loadStage(s,i){
+ s.stage=i;s.stageTime=0;s.clear=false;s.mode='run';s.wave=0;s.reinforce=0;s.enemies=spawn(s,stages[i].enemies);
+ s.props=stages[i].props.map(([x,type])=>({x,y:FLOOR,w:type==='glass'?26:type==='console'?65:54,h:type==='glass'?145:type==='console'?64:49,type,hp:type==='glass'?12:24,broken:false}));
+ s.shots=[];s.ragdolls=[];s.debris=[];s.particles=[];s.hitstop=0;s.shake=0;s.transition=0;Object.assign(s.p,{x:110,y:FLOOR,vx:0,vy:0,ground:true,atk:0,dash:0,inv:1.2,attackAnim:0,jumps:0,chain:0,chainTimer:0});s.p.hp=Math.min(s.p.maxHp,s.p.hp+8);s.toast=stages[i].name;s.toastTime=1.7;emit(s,'floor',{stage:i});
+}
+function toast(s,t){s.toast=t;s.toastTime=1.15}
+function fx(s,x,y,color,count=10,power=150){for(let i=0;i<count;i++){const a=rng(s)*Math.PI*2,sp=power*(.25+rng(s)*.75),life=.15+rng(s)*.45;s.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-45,life,max:life,color,sz:2+rng(s)*5})}if(s.particles.length>260)s.particles.splice(0,s.particles.length-260)}
+function damageProp(s,o,amount,dir){
+ if(o.broken)return;o.hp-=amount;if(o.hp>0)return;
+ o.broken=true;s.broken++;s.score+=40;const c=o.type==='glass'?'#8eeaff':o.type==='console'?'#83ffd2':'#c0986f';fx(s,o.x,o.y-o.h/2,c,20,380);
+ for(let i=0;i<7;i++)s.debris.push({x:o.x+(rng(s)-.5)*o.w,y:o.y-rng(s)*o.h,vx:dir*(90+rng(s)*310)+(rng(s)-.5)*150,vy:-100-rng(s)*340,a:rng(s)*5,va:(rng(s)-.5)*14,life:1.8+rng(s)*1.2,c,w:5+rng(s)*13,h:4+rng(s)*14});
+ s.shake=Math.max(s.shake,6);emit(s,'break',{type:o.type});
+}
+function makeRagdoll(s,e,dir,force){
+ // Ten Verlet joints with rest-length constraints: head, shoulders, hips, elbows, hands, knees and feet.
+ const x=e.x,y=e.y,scale=e.type==='elite'?1.14:1;
+ const local=[[0,-84],[0,-65],[0,-39],[-19,-52],[-30,-33],[19,-52],[30,-33],[-13,-19],[-17,0],[13,-19],[17,0]];
+ const nodes=local.map(([dx,dy],i)=>{const xx=x+dx*scale,yy=y+dy*scale;return{x:xx,y:yy,px:xx-dir*force/60+(i%2===0?2:-2),py:yy+Math.min(16,force/72)}});
+ const edges=[[0,1],[1,2],[1,3],[3,4],[1,5],[5,6],[2,7],[7,8],[2,9],[9,10],[3,5],[7,9]].map(([a,b])=>({a,b,len:Math.hypot(nodes[a].x-nodes[b].x,nodes[a].y-nodes[b].y)}));
+ s.ragdolls.push({nodes,edges,type:e.type,life:2.7,scale,hit:new Set(),age:0});if(s.ragdolls.length>12)s.ragdolls.shift();
+}
+function hurt(s,e,damage,force,launch,dir,kind='hit'){
+ if(e.hp<=0)return;
+ if(e.type==='elite'&&force<520&&kind!=='power'){damage*=.82;force*=.45;launch*=.25}
+ e.hp-=damage;e.vx=dir*force;e.vy=-launch;e.ground=false;e.stun=e.type==='elite'&&force<350?.12:.23+Math.min(.52,force/1600);e.flash=.11;if(force>300||e.type!=='elite')e.wind=0;e.impact=.55;
+ s.combo++;s.comboTimer=2.3;s.bestCombo=Math.max(s.bestCombo,s.combo);s.score+=Math.ceil(damage*2*(1+Math.min(s.combo,15)*.025));s.shake=Math.max(s.shake,Math.min(12,force/75));s.hitstop=Math.max(s.hitstop,kind==='power'?.075:.035);
+ fx(s,e.x,e.y-48,s.hero.color,kind==='power'?20:10,force*.7);emit(s,'hit',{x:e.x,y:e.y-45,damage,kind});
+ if(e.hp<=0){s.ko++;s.score+=160;makeRagdoll(s,e,dir,Math.max(force,470));emit(s,'ko',{type:e.type});if(s.ko%5===0)s.p.hp=Math.min(s.p.maxHp,s.p.hp+4)}
+}
+function enemyHit(s,e,amount,dir,launch=180){
+ const p=s.p;if(p.inv>0||p.dash>0||p.hp<=0)return;
+ p.hp=Math.max(0,p.hp-amount);p.inv=.72;p.vx=dir*390;p.vy=-launch;p.ground=false;s.combo=0;s.comboTimer=0;s.shake=9;fx(s,p.x,p.y-45,'#ff526e',12,220);emit(s,'hurt',{amount});
+ if(!p.hp){s.mode='lost';emit(s,'lost')}
+}
+function fire(s,x,y,dir,speed,damage,owner,kind,range,force,launch){
+ s.shots.push({x,y,vx:dir*speed,vy:0,dir,damage,owner,kind,life:range/speed,force,launch,px:x});emit(s,'shot',{kind,owner})
+}
+function attack(s,heavy=false){
+ const p=s.p,h=s.hero;if(p.atk>0||p.dash>0||s.mode!=='run')return false;
+ if(p.chainTimer<=0)p.chain=0;
+ const chain=p.chain%3;p.chain=(chain+1)%3;p.chainTimer=.93;
+ const finisher=chain===2||heavy;
+ const tempo=1+s.upgrades.tempo*.16;
+ p.atk=(h.kind==='cannon'?.39:h.kind==='melee'?.30:.24)/tempo+(finisher?.075:0);p.attackAnim=p.atk;p.attackMax=p.atk;p.finisher=finisher;p.attackType='normal';
+ let d=h.damage*(1+s.upgrades.edge*.25)*(finisher?1.55:1),force=(finisher?740:330)*(1+s.upgrades.impact*.35),launch=(finisher?410:155)*(1+s.upgrades.launch*.22);
+ if(h.kind==='melee'){
+   p.vx+=p.dir*(finisher?210:110);let hit=0;
+   for(const e of s.enemies){if(e.hp>0&&Math.abs(e.y-p.y)<100&&((e.x-p.x)*p.dir>=-34)&&Math.abs(e.x-p.x)<h.range+(finisher?24:0)){hurt(s,e,d,force,launch,p.dir);hit++}}
+   for(const o of s.props)if(!o.broken&&Math.abs(o.x-p.x)<h.range+30&&(o.x-p.x)*p.dir>-20&&p.y>o.y-o.h-70)damageProp(s,o,d,p.dir);
+   emit(s,'swing',{finisher});if(hit&&finisher)toast(s,'FINISHER');
+ }else{
+   const range=h.range+(finisher?65:0),kind=h.kind==='force'?'force':h.kind==='cannon'?'cannon':'bolt';
+   fire(s,p.x+p.dir*49,p.y-69,p.dir,h.kind==='force'?780:1250,d,'player',kind,range,force*(h.kind==='cannon'?1.23:1),launch);
+   if(h.kind==='cannon')p.vx-=p.dir*85;
+ }
+ return true;
+}
+function special(s){
+ const p=s.p,h=s.hero;if(s.mode!=='run'||p.specialCd>0)return false;
+ p.specialCd=(h.id==='morkk'?6.2:5.7)*Math.pow(.70,s.upgrades.surge);p.attackAnim=.57;p.attackMax=.57;p.attackType='power';p.atk=.36;p.inv=.46;
+ const damage=36+s.upgrades.surge*12+8*s.upgrades.edge;
+ let radius=h.id==='kreia'?350:h.id==='dv-8'?255:h.id==='morkk'?225:h.id==='deech'?238:h.id==='maurice'?245:265;
+ if(h.id==='deech'){p.vx=p.dir*710;p.dash=.19}
+ if(h.id==='maurice'){p.vy=-700;p.ground=false;p.jumps=1}
+ if(h.id==='morkk'&&!p.ground){p.vy=850}
+ for(const e of s.enemies){if(e.hp<=0)continue;let dx=e.x-p.x,dy=e.y-p.y;if(Math.abs(dx)<radius&&Math.abs(dy)<176&&(h.id!=='deech'||dx*p.dir>=-50)){hurt(s,e,damage,(850+(h.id==='kreia'?180:0))*(1+s.upgrades.impact*.35),470*(1+s.upgrades.launch*.22),sign(dx||p.dir),'power');if(h.id==='dv-8')e.stun=1.35}}
+ for(const o of s.props)if(!o.broken&&Math.abs(o.x-p.x)<radius)damageProp(s,o,60,sign(o.x-p.x));fx(s,p.x,p.y-45,h.color,30,500);s.shake=15;toast(s,h.power.toUpperCase());emit(s,'power',{id:h.id});return true;
+}
+function physics(s,b,dt,isPlayer=false){
+ const old=b.y;b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.ground=false;
+ const margin=isPlayer?32:24;
+ if(b.x<margin||b.x>W-margin){const speed=Math.abs(b.vx);b.x=clamp(b.x,margin,W-margin);if(!isPlayer&&speed>470&&b.impact>0){b.vx=-b.vx*.42;b.vy=Math.min(-145,b.vy);b.stun=.52;fx(s,b.x,b.y-45,'#ffd0ac',12,240);s.score+=50;emit(s,'wall')}else b.vx=0;}
+ let ground=FLOOR;const gap=gaps[s.stage];
+ if(gap&&b.x>gap[0]&&b.x<gap[1])ground=Infinity;
+ if(b.vy>=0){for(const [x1,y,x2] of stages[s.stage].platforms)if(b.x>x1&&b.x<x2&&old<=y+8&&b.y>=y)ground=Math.min(ground,y);
+ if(b.y>=ground){b.y=ground;b.vy=0;b.ground=true;if(isPlayer)b.jumps=0;}}
+ // Worker-protection tractor fields catch falls below an unfinished deck.
+ if(b.y>FLOOR+43){const cx=gap?(gap[0]+gap[1])/2:b.x;const dir=sign(b.vx||b.x-cx||1);b.y=FLOOR+29;b.vy=-810;b.vx=dir*205;if(gap)b.x=clamp(b.x+(dir*31),gap[0]-5,gap[1]+5);if(isPlayer){b.inv=.60;b.jumps=0;toast(s,'SAFETY FIELD')}else b.stun=.25;fx(s,b.x,b.y-10,'#7deaff',14,255);emit(s,'beam',{x:b.x,y:b.y})}
+ if(b.y<-120){b.y=-120;b.vy=50}
+}
+function updateEnemy(s,e,dt){
+ if(e.hp<=0)return;const p=s.p,t=types[e.type],dx=p.x-e.x,dy=p.y-e.y,dist=Math.abs(dx);e.arrival=Math.max(0,e.arrival-dt);e.active=e.active||s.stageTime>1.0||dist<500;
+ e.flash=Math.max(0,e.flash-dt);e.impact=Math.max(0,e.impact-dt);e.cd=Math.max(0,e.cd-dt);e.stun=Math.max(0,e.stun-dt);
+ if(e.stun>0){e.vx*=Math.pow(.26,dt);physics(s,e,dt);return}
+ if(!e.active||e.arrival>0){physics(s,e,dt);return}
+ if(e.wind>0){e.wind-=dt;e.vx*=Math.pow(.006,dt);if(e.wind<=0){if(e.type==='rifle'){fire(s,e.x+e.dir*32,e.y-53,e.dir,740,t.damage,'enemy','red',650,0,0)}else if(dist<t.range+26&&Math.abs(dy)<72&&(dx*e.dir>=-25)){enemyHit(s,e,t.damage,e.dir,e.type==='elite'?330:150)}e.cd=t.cd;emit(s,'enemyAttack',{type:e.type});}physics(s,e,dt);return}
+ e.dir=sign(dx);const reach=e.type==='rifle'?t.range-90:t.range-10;
+ let move=dist>reach?e.dir:0;if(e.type==='rifle'&&dist<115)move=-e.dir;
+ if(dy>85&&e.ground){const pl=stages[s.stage].platforms.find(([l,y,r])=>Math.abs(e.y-y)<5&&e.x>l&&e.x<r);if(pl)move=Math.abs(e.x-pl[0])<Math.abs(e.x-pl[2])?-1:1}
+ for(const other of s.enemies){if(other!==e&&other.hp>0&&Math.abs(other.y-e.y)<38&&Math.abs(other.x-e.x)<42)move+=sign(e.x-other.x)*.43}
+ e.vx=lerp(e.vx,clamp(move,-1,1)*t.speed,.19);
+ if(p.y<e.y-55&&e.ground&&dist<245&&e.cd<.45){e.vy=-775;e.ground=false;e.cd=.55}
+ if(dist<t.range&&Math.abs(dy)<86&&e.cd<=0){e.wind=t.wind;e.vx*=.2;emit(s,'telegraph',{type:e.type})}
+ physics(s,e,dt);
+}
+function updateShots(s,dt){
+ for(const b of s.shots){if(b.life<=0)continue;b.px=b.x;b.x+=b.vx*dt;b.life-=dt;
+  const crossed=x=>x>=Math.min(b.px,b.x)-18&&x<=Math.max(b.px,b.x)+18;
+  if(b.owner==='player'){
+   const candidates=s.enemies.filter(e=>e.hp>0&&crossed(e.x)&&b.y>e.y-110&&b.y<e.y+12).sort((a,c)=>Math.abs(a.x-b.px)-Math.abs(c.x-b.px));
+   const target=candidates[0];const prop=s.props.filter(o=>!o.broken&&crossed(o.x)&&b.y>o.y-o.h&&b.y<o.y).sort((a,c)=>Math.abs(a.x-b.px)-Math.abs(c.x-b.px))[0];
+   if(prop&&(!target||Math.abs(prop.x-b.px)<Math.abs(target.x-b.px))){damageProp(s,prop,b.damage,b.dir);if(b.kind!=='force')b.life=0}
+   else if(target){hurt(s,target,b.damage,b.force,b.launch,b.dir);b.life=0;}
+  }else if(crossed(s.p.x)&&b.y>s.p.y-95&&b.y<s.p.y+10){enemyHit(s,{x:b.x},b.damage,b.dir,110);b.life=0}
+  if(b.x<0||b.x>W)b.life=0;
+ }s.shots=s.shots.filter(x=>x.life>0)
+}
+function updateRagdolls(s,dt){
+ for(const r of s.ragdolls){r.life-=dt;r.age+=dt;for(const n of r.nodes){let vx=(n.x-n.px)*.993,vy=(n.y-n.py)*.993;n.px=n.x;n.py=n.y;n.x+=vx;n.y+=vy+GRAV*dt*dt}
+ for(let k=0;k<6;k++){for(const {a,b,len} of r.edges){let n=r.nodes[a],m=r.nodes[b],dx=m.x-n.x,dy=m.y-n.y,l=Math.hypot(dx,dy)||1,d=(l-len)/l*.5;n.x+=dx*d;n.y+=dy*d;m.x-=dx*d;m.y-=dy*d}for(const n of r.nodes){if(n.y>FLOOR-3){n.y=FLOOR-3;n.px=lerp(n.px,n.x,.14);n.py=n.y+Math.min(5,Math.abs(n.y-n.py)*.24)}if(n.x<5||n.x>W-5){n.x=clamp(n.x,5,W-5);n.px=n.x+(n.x-n.px)*.43}}}
+ const n=r.nodes[1],speed=Math.abs(n.x-n.px)/dt;
+ if(r.age<.9&&speed>170){
+  for(const o of s.props)if(!o.broken&&Math.abs(n.x-o.x)<o.w*.5+22&&n.y>o.y-o.h-10&&n.y<o.y)damageProp(s,o,35,sign(n.x-n.px));
+  for(const e of s.enemies)if(e.hp>0&&!r.hit.has(e.id)&&Math.abs(e.x-n.x)<45&&Math.abs(e.y-55-n.y)<54){r.hit.add(e.id);hurt(s,e,13,390,215,sign(n.x-n.px),'chain');s.score+=75;toast(s,'CHAIN REACTION')}
+ }
+ }s.ragdolls=s.ragdolls.filter(r=>r.life>0)
+}
+function updateEffects(s,dt){
+ s.shake*=Math.pow(.035,dt);s.toastTime=Math.max(0,s.toastTime-dt);
+ for(const f of s.particles){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=GRAV*.45*dt}
+ for(const d of s.debris){d.life-=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.va*dt;d.vy+=GRAV*dt;if(d.y>FLOOR-4){d.y=FLOOR-4;d.vy*=-.28;d.vx*=.78;d.va*=.7}}
+ s.particles=s.particles.filter(f=>f.life>0);s.debris=s.debris.filter(d=>d.life>0).slice(-100);
+}
+function choose(s,id){
+ if(s.mode!=='upgrade'||!s.choice.some(x=>x.id===id))return false;
+ s.upgrades[id]++;if(id==='armor'){s.p.maxHp+=20;s.p.hp=Math.min(s.p.maxHp,s.p.hp+32)}else s.p.hp=Math.min(s.p.maxHp,s.p.hp+8);
+ s.mode='lift';s.transition=1.05;emit(s,'lift',{id});return true;
+}
+function openLift(s){s.mode='upgrade';s.choice=[];const all=upgrades.slice();for(let i=0;i<3;i++){const n=Math.floor(rng(s)*all.length);s.choice.push(all.splice(n,1)[0])}emit(s,'upgrade')}
+function tick(s,dt=STEP,input={}){
+ dt=clamp(dt,0,.034);s.time+=dt;if(s.mode==='lift'){s.transition-=dt;updateEffects(s,dt);if(s.transition<=0)loadStage(s,s.stage+1);return}
+ if(s.mode!=='run')return;
+ if(s.hitstop>0){s.hitstop=Math.max(0,s.hitstop-dt);updateEffects(s,dt*.25);return}
+ s.stageTime+=dt;const p=s.p,h=s.hero;
+ for(const k of ['inv','atk','dash','dashCd','specialCd','chainTimer','attackAnim'])p[k]=Math.max(0,p[k]-dt);
+ s.comboTimer=Math.max(0,s.comboTimer-dt);if(!s.comboTimer)s.combo=0;
+ const x=clamp(input.x||0,-1,1);
+ if(Math.abs(x)>.1&&p.dash<=0)p.dir=sign(x);
+ if(input.dash&&!s.prev.dash&&p.dashCd<=0){p.dash=.18;p.dashCd=.85;p.inv=.22;p.vx=p.dir*830;p.vy*=.25;fx(s,p.x,p.y-40,h.color,9,220);emit(s,'dash')}
+ if(input.jump&&!s.prev.jump&&(p.ground||p.jumps<2&&h.id==='maurice')){p.vy=-(h.id==='maurice'?825:790)*(1+s.upgrades.launch*.115);p.ground=false;p.jumps++;emit(s,'jump')}
+ if(p.dash<=0){const speed=h.speed*(1+s.upgrades.tempo*.10),target=x*speed;let accel=p.ground?.24:.10;if(p.inv>.52)accel=.07;p.vx=lerp(p.vx,target,accel)}
+ else{p.vy=Math.min(p.vy,60)}
+ if(input.attack)attack(s);if(input.special&&!s.prev.special)special(s);
+ physics(s,p,dt,true);s.prev={jump:!!input.jump,dash:!!input.dash,special:!!input.special};
+ for(const e of s.enemies)updateEnemy(s,e,dt);
+ // Momentum transfers between live bodies and breakable scenery.
+ for(const e of s.enemies){if(e.hp<=0||e.impact<=0||Math.abs(e.vx)<260)continue;
+  for(const o of s.props){if(o.broken||Math.abs(e.x-o.x)>o.w*.5+25||e.y<o.y-o.h-35||e.y>o.y+5)continue;damageProp(s,o,40,sign(e.vx));e.vx*=.76}
+  for(const b of s.enemies){if(b===e||b.hp<=0||b.impact>.35||Math.abs(e.x-b.x)>42||Math.abs(e.y-b.y)>65)continue;hurt(s,b,11,Math.abs(e.vx)*.65,170,sign(e.vx),'chain');e.vx*=.76;s.score+=50;toast(s,'CHAIN REACTION')}
+ }
+ updateShots(s,dt);updateRagdolls(s,dt);updateEffects(s,dt);
+ if(s.mode!=='run')return;
+ if(!s.clear&&s.enemies.every(e=>e.hp<=0)){
+  if(s.wave===0){if(!s.reinforce){s.reinforce=1.0;toast(s,'REINFORCEMENTS');emit(s,'reinforce')}else{s.reinforce-=dt;if(s.reinforce<=0){s.wave=1;s.enemies=spawn(s,reserves[s.stage]);s.reinforce=0;emit(s,'wave')}}}
+  else{s.clear=true;s.score+=300;toast(s,s.stage===stages.length-1?'LANDING ZONE SECURE':'LIFT UNLOCKED');emit(s,'clear')}
+ }
+ if(s.clear&&p.x>W-102&&p.y>FLOOR-100){
+   if(s.stage===stages.length-1){s.mode='won';s.score+=Math.round(p.hp*5);emit(s,'won')}
+   else openLift(s);
+ }
+ // Bound events if a renderer is not attached.
+ if(s.events.length>100)s.events.splice(0,s.events.length-100)
+}
+return {W,H,FLOOR,STEP,heroes,stages,types,upgrades,gaps,reserves,newState,loadStage,tick,attack,special,choose,hurt,damageProp,clamp,sign};
+});

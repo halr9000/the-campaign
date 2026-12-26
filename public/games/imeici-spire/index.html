@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111825">
+<title>Imeici Spire | Dawn of Defiance</title>
+<meta name="description" content="Fight your way up Coruscant's Imperial tower. Six heroes, five decks, physics-driven combat.">
+<link rel="canonical" href="https://halr9000.com/the-campaign/games/imeici-spire/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Imeici Spire — Dawn of Defiance">
+<meta property="og:description" content="Fight your way up Coruscant's Imperial tower. Six heroes, five decks, physics-driven combat.">
+<meta property="og:url" content="https://halr9000.com/the-campaign/games/imeici-spire/">
+<meta property="og:image" content="https://halr9000.com/the-campaign/games/imeici-spire/social.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Imeici Spire, six rebels fighting through a skyscraper on Coruscant">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Imeici Spire — Dawn of Defiance">
+<meta name="twitter:description" content="Fight your way up Coruscant's Imperial tower.">
+<meta name="twitter:image" content="https://halr9000.com/the-campaign/games/imeici-spire/social.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+ <header class="top"><a href="../" class="back" aria-label="Back to campaign games">← Games</a><span class="wordmark">IMEICI <b>SPIRE</b></span><div class="settings"><button id="mute" type="button" aria-pressed="false" title="Toggle sound">Sound on</button><button id="pause" type="button" disabled>Pause</button></div></header>
+ <section id="select" class="select" aria-labelledby="title">
+  <div class="hero-banner">
+   <div class="intro"><span class="episode">DAWN OF DEFIANCE · VI</span><h1 id="title">Imeici<br><span>Spire</span></h1><p>Fight your way through five decks of Coruscant’s Imperial tower. Knock enemies into each other, smash the scenery, and take the lift to the roof.</p><button id="start" class="primary" disabled>Choose a rebel<span aria-hidden="true"> ↗</span></button></div>
+   <div id="hero-show" class="hero-show"><img id="feature" alt="" src="assets/morkk/attack.png"><div class="hero-spec"><span id="hero-role">BRUISER</span><h2 id="hero-name">Morkk</h2><p id="hero-desc">Wide axe strikes. Slam the floor and launch everyone nearby.</p></div></div>
+  </div>
+  <div id="roster" class="roster" role="group" aria-label="Choose a rebel"></div>
+  <p class="help"><strong>Keyboard:</strong> A/D or ←/→ move · W/↑ jump · Space attack · F special · Shift dash · Esc pause. <strong>Touch:</strong> onscreen controls. Hold attack for combos.</p>
+ </section>
+ <section id="game" class="game" hidden aria-label="Imeici Spire game">
+  <div id="hud" class="hud">
+   <div class="playerhud"><img id="portrait" alt="" src="assets/morkk/idle.png"><div class="stat"><b id="name">Morkk</b><div id="health" class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="148" aria-valuenow="148"><i></i></div><span id="hp">148 / 148</span></div></div>
+   <div class="floorhud"><span>FLOOR <b id="floor">012</b> / 200</span><div class="floorsteps" id="steps" aria-label="Five floors"></div><strong id="stage-name">Loading platform</strong></div>
+   <div class="scorehud"><span id="combo">0 HIT</span><strong id="score">0</strong><span id="remaining">3 enemies</span></div>
+  </div>
+  <div class="arena" id="arena">
+   <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard or touch controls." width="1170" height="650"></canvas>
+   <div id="announcement" role="status" class="sr"></div>
+   <div class="ability-strip"><span id="special-label">F · Predator slam</span><span id="special-status">READY</span><span id="dash-status">SHIFT · DASH READY</span></div>
+   <div id="modal" class="modal" hidden><div id="modal-body" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><h2 id="modal-title"></h2><p id="modal-text"></p><div id="modal-buttons"></div></div></div>
+  </div>
+  <div id="touch" class="touch" aria-label="Touch controls">
+   <div class="move"><button data-key="left" aria-label="Move left">◀</button><button data-key="right" aria-label="Move right">▶</button><button data-key="jump" aria-label="Jump">↑ Jump</button></div>
+   <div class="actions"><button data-key="dash">Dash</button><button data-key="special" class="power">Special</button><button data-key="attack" class="attack">Attack</button></div>
+  </div>
+  <p class="game-note">Clear each floor, then move to the green-lit lift. Hold Space for a three-hit chain · F special · Shift dash.</p>
+ </section>
+ <footer>Unofficial campaign fan game · Original environment art · <a href="../">Campaign games</a></footer>
+</main>
+<script src="engine.js"></script><script src="game.js"></script>
+</body>
+</html>
