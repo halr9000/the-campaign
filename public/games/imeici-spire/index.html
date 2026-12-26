@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Imeici Spire - Dawn of Defiance">
 <meta name="twitter:description" content="Fight your way to the roof of Coruscant's Imperial tower.">
 <meta name="twitter:image" content="https://halr9000.com/the-campaign/games/imeici-spire/social.jpg">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main id="app">
@@ -47,14 +47,15 @@
    <div class="playerhud">
     <img id="portrait" alt="" src="assets/morkk/idle.png">
     <div class="stat">
-     <div class="hud-line"><b id="name">Morkk</b><span id="hp">148 / 148</span></div>
-     <div id="health" class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="148" aria-valuenow="148"><i></i></div>
-     <div class="shield-line"><div id="shield" class="bar" role="progressbar" aria-label="Shield" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div><span id="shield-status">Shield</span></div>
+     <b id="name" class="sr">Morkk</b>
+     <div class="meter"><svg class="meter-icon health-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 14.5 12 20 12 20Z" fill="currentColor"/></svg><div id="health" class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="148" aria-valuenow="148"><i></i></div><span id="hp">148/148</span></div>
+     <div class="meter"><svg class="meter-icon shield-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4.5 8.2-9 10-4.5-1.8-9-5-9-10V6Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><div id="shield" class="bar" role="progressbar" aria-label="Shield" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div><span id="shield-status">100/100</span></div>
     </div>
+    <div id="special-meter" class="special-meter" role="progressbar" aria-label="Special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-ready="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></div>
+    <span id="special-label" class="sr">Predator slam</span><span id="special-status" class="sr">Charged</span><span id="dash-status" hidden></span>
    </div>
-   <div class="floorhud"><span>Floor <b id="floor">012</b></span><strong id="stage-name">Loading platform</strong><div class="floorsteps" id="steps" aria-label="Five floors"></div></div>
-   <div class="scorehud"><div class="hud-line"><strong id="score">0</strong><span id="combo">0 HIT</span></div><span id="remaining">3 enemies</span></div>
-   <div class="ability-strip"><span id="special-label">Predator slam</span><span id="special-status">READY</span><span id="dash-status">Dash ready</span></div>
+   <div class="floorhud"><span id="floor" class="sr">012</span><strong id="stage-name" class="sr">Loading platform</strong><div class="floorsteps" id="steps" aria-label="Five floors"></div><span id="remaining" class="sr">3 enemies</span></div>
+   <div class="scorehud"><strong id="score" aria-label="Score">0</strong><span id="combo" class="sr"></span></div>
   </div>
   <div class="arena" id="arena">
    <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard, gamepad or touch controls." width="1170" height="650"></canvas>
@@ -69,6 +70,6 @@
  </section>
  <footer>Unofficial campaign fan game · <a href="../">Campaign games</a></footer>
 </main>
-<script src="poses.js?v=5"></script><script src="engine.js?v=5"></script><script src="gamepad.js?v=5"></script><script src="game.js?v=5"></script>
+<script src="poses.js?v=6"></script><script src="engine.js?v=6"></script><script src="gamepad.js?v=6"></script><script src="game.js?v=6"></script>
 </body>
 </html>

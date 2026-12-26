@@ -32,25 +32,25 @@ const types={guard:{hp:68,speed:169,damage:14,range:65,wind:.35,cd:.76},tech:{hp
 // Gear occupies one slot per class. Techniques stay with the hero all run.
 const ranks=['Common','Uncommon','Rare','Prototype'],inks=['#c5d1db','#75dca7','#70cafa','#e7a0ff'];
 const kit=[
- ['impact','Impact drive','Technique',0,'Add 35% knockback to attacks.'],
- ['tempo','Quick hands','Technique',0,'Attacks recover about 14% sooner. Move 10% faster.'],
- ['launch','Gravity shear','Technique',0,'Jump about 24% higher; launch enemies upward 22% faster.'],
- ['armor','Armor patch','Supply',0,'Restore 32 health and gain 20 maximum health.'],
- ['edge','Precision tuning','Technique',1,'Deal 25% more damage with your regular strikes.'],
- ['surge','Power reservoir','Rig',1,'Special cooldown -30%; special damage +12.'],
- ['boots','Breach boots','Rig',0,'Dodge through enemies to deal 24 damage and launch them.'],
- ['lining','Shock lining','Rig',0,'Absorb one hit. The lining recharges after eight seconds.'],
- ['siphon','Salvage tap','Tool',0,'Breaking a fresh crate, console or pane restores 6 health.'],
- ['collision','Pinball coil','Tool',1,'Body collisions deal 18 extra damage. Fast wall impacts deal 14.'],
- ['shock','Aftershock','Technique',1,'Land after a high jump to blast nearby enemies for 23 damage.'],
- ['rally','Second wind','Technique',1,'Every third knockout restores 10 health and refreshes your dodge.'],
- ['chain','Arc relay','Tool',2,'A finisher jumps to one nearby enemy for 24 damage.'],
- ['tractor','Gravity well','Rig',2,'Dodge to pull nearby enemies toward you and deal 7 damage.'],
- ['glass','Splinter charge','Tool',1,'Breaking scenery blasts nearby enemies for 18 damage.'],
- ['rebound','Return pulse','Technique',2,'Dodge through enemy fire to reflect a 32-damage shot.'],
- ['echo','Echo chamber','Tool',3,'Each special triggers a delayed 28-damage blast at your starting position.'],
- ['clutch','Failsafe','Rig',3,'Survive one lethal hit per floor with 35 health and a shockwave.'],
- ['surplus','Trauma pack','Supply',0,'Immediately heal 55 health and recharge your special.']
+ ['impact','Impact drive','Technique',0,'Knockback +35%'],
+ ['tempo','Quick hands','Technique',0,'Attack speed +16% · Movement +10%'],
+ ['launch','Gravity shear','Technique',0,'Jump speed +11.5% · Upward launch +22%'],
+ ['armor','Armor patch','Supply',0,'Heal 32 · Max health +20'],
+ ['edge','Precision tuning','Technique',1,'Attack damage +25%'],
+ ['surge','Power reservoir','Rig',1,'Special cooldown −30% · Damage +12'],
+ ['boots','Breach boots','Rig',0,'Dodge through enemies: 24 damage + launch'],
+ ['lining','Shock lining','Rig',0,'Absorb 1 hit · 8s recharge'],
+ ['siphon','Salvage tap','Tool',0,'Break an object: heal 6'],
+ ['collision','Pinball coil','Tool',1,'Collisions +18 damage · Wall impacts +14'],
+ ['shock','Aftershock','Technique',1,'High landing: 23 area damage'],
+ ['rally','Second wind','Technique',1,'Every 3 KOs: heal 10 + dodge reset'],
+ ['chain','Arc relay','Tool',2,'Finisher chains to 1 nearby enemy: 24 damage'],
+ ['tractor','Gravity well','Rig',2,'Dodge: pull enemies in, 7 damage'],
+ ['glass','Splinter charge','Tool',1,'Break an object: 18 area damage'],
+ ['rebound','Return pulse','Technique',2,'Dodge through bolts: reflect 32 damage'],
+ ['echo','Echo chamber','Tool',3,'Special repeats as a 28-damage blast'],
+ ['clutch','Failsafe','Rig',3,'Survive a lethal hit: 35 health + blast (1/floor)'],
+ ['surplus','Trauma pack','Supply',0,'Heal 55 · Recharge special']
 ];
 Object.assign(types,{
  shield:{hp:80,speed:132,damage:13,range:80,wind:.53,cd:1.33},jet:{hp:54,speed:167,damage:13,range:325,wind:.74,cd:2.8},warden:{hp:84,speed:116,damage:12,range:365,wind:1.0,cd:2.7}
