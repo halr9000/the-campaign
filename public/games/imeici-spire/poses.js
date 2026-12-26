@@ -1,0 +1,1 @@
+window.SPIRE_ACTION_FRAMES={"morkk":["windup","follow","air","special"],"deech":["windup","follow","air","special"],"dax":["windup","follow","air","special"],"dv-8":["windup","follow","air","special"],"maurice":["windup","follow","air","special"],"kreia":["windup","follow","air","special"]};

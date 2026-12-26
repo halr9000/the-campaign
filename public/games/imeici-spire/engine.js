@@ -28,19 +28,61 @@ const reserves=[
 ];
 const gaps={2:[497,582],3:[590,684],4:[610,715]};
 const types={guard:{hp:68,speed:169,damage:14,range:65,wind:.35,cd:.76},tech:{hp:54,speed:218,damage:12,range:66,wind:.26,cd:.61},rifle:{hp:58,speed:130,damage:12,range:415,wind:.43,cd:1.06},elite:{hp:205,speed:170,damage:24,range:94,wind:.44,cd:.93}};
-const upgrades=[
- {id:'impact',name:'Impact drive',desc:'+35% knockback. Turn enemies into projectiles.',color:'#fead63'},
- {id:'tempo',name:'Accelerator',desc:'Faster attack recovery and movement.',color:'#7de8ff'},
- {id:'surge',name:'Power reservoir',desc:'30% shorter special cooldown; +12 damage.',color:'#c9a2ff'},
- {id:'armor',name:'Armor patch',desc:'Restore 32 health and raise max health by 20.',color:'#8cf0c4'},
- {id:'launch',name:'Gravity shear',desc:'More launch force and a higher jump.',color:'#ecdc80'},
- {id:'edge',name:'Precision tuning',desc:'Increase all attack damage by 25%.',color:'#f3898e'}
+// A supply cache always offers a technique, a piece of gear and a wildcard.
+// Gear occupies one slot per class. Techniques stay with the hero all run.
+const ranks=['Common','Uncommon','Rare','Prototype'],inks=['#c5d1db','#75dca7','#70cafa','#e7a0ff'];
+const kit=[
+ ['impact','Impact drive','Technique',0,'Add 35% knockback to attacks.'],
+ ['tempo','Quick hands','Technique',0,'Recover 16% faster between attacks and move 10% faster.'],
+ ['launch','Gravity shear','Technique',0,'Jump higher and launch enemies farther upward.'],
+ ['armor','Armor patch','Supply',0,'Restore 32 health and gain 20 maximum health.'],
+ ['edge','Precision tuning','Technique',1,'Deal 25% more damage with your regular strikes.'],
+ ['surge','Power reservoir','Rig',1,'Your special recharges 30% faster and deals 12 more damage.'],
+ ['boots','Breach boots','Rig',0,'Dashing through an enemy hits and launches them.'],
+ ['lining','Shock lining','Rig',0,'Absorb one hit. The lining recharges after eight seconds.'],
+ ['siphon','Salvage tap','Tool',0,'Breaking a fresh crate, console or pane restores 6 health.'],
+ ['collision','Pinball coil','Tool',1,'Body collisions deal 18 extra damage. Fast wall impacts deal 14.'],
+ ['shock','Aftershock','Technique',1,'Landing after a jump strikes nearby grounded enemies.'],
+ ['rally','Second wind','Technique',1,'Every third knockout restores 10 health and refreshes your dash.'],
+ ['chain','Arc relay','Tool',2,'A combo finisher arcs to one more enemy within 240 pixels.'],
+ ['tractor','Gravity well','Rig',2,'Dashing pulls nearby enemies toward your takeoff point.'],
+ ['glass','Splinter charge','Tool',1,'Broken scenery bursts outward, hitting nearby enemies.'],
+ ['rebound','Return pulse','Technique',2,'Dash through an enemy bolt to reflect it toward its source.'],
+ ['echo','Echo chamber','Tool',3,'Each special sends out a second, delayed blast from where you stood.'],
+ ['clutch','Failsafe','Rig',3,'Survive one lethal hit per floor with 35 health and a shockwave.'],
+ ['surplus','Trauma pack','Supply',0,'Immediately heal 55 health and recharge your special.']
 ];
+Object.assign(types,{
+ shield:{hp:80,speed:132,damage:13,range:80,wind:.53,cd:1.33},jet:{hp:54,speed:167,damage:13,range:325,wind:.74,cd:2.8},warden:{hp:84,speed:116,damage:12,range:365,wind:1.0,cd:2.7}
+});
+stages[1].enemies[2][0]='shield';stages[2].enemies[0][0]='warden';stages[2].enemies[3][0]='shield';stages[3].enemies[2][0]='jet';stages[4].enemies[0][0]='shield';stages[4].enemies[4][0]='jet';
+reserves[0][1][0]='shield';reserves[1][1][0]='jet';reserves[2][1][0]='warden';reserves[2][0][0]='shield';reserves[3][1][0]='jet';reserves[3][2][0]='warden';reserves[4][2][0]='warden';reserves[4][4][0]='jet';
+const upgrades=kit.map(([id,name,group,tier,desc])=>({id,name,group,tier,rarity:ranks[tier],color:inks[tier],desc}));
+const byId=Object.fromEntries(upgrades.map(a=>[a.id,a]));
+const has=(s,id)=>s.upgrades[id]>0;
+function cacheOffers(s){
+ const roll=()=>{s.supplySeed=(Math.imul(1664525,s.supplySeed)+1013904223)>>>0;return s.supplySeed/4294967296};
+ const fresh=upgrades.filter(a=>!has(s,a.id)&&(!s.seenLast.includes(a.id)||a.group==='Supply')&&(a.id!=='surplus'||s.p.hp<s.p.maxHp*.8));
+ const picks=[],eligible=x=>!picks.some(a=>a.id===x.id);
+ function draw(pool){const chances=[[12,6,2,.45],[9,7,4,1],[5,7,6,2],[2,6,8,4]][Math.min(3,s.stage)];
+ const weight=a=>chances[a.tier]*(s.seen[a.id]?0.20:1);const total=pool.reduce((v,a)=>v+weight(a),0);let n=roll()*total;
+ for(const a of pool){n-=weight(a);if(n<=0)return a}return pool[pool.length-1]}
+ function pick(f){let pool=fresh.filter(a=>eligible(a)&&f(a));if(!pool.length)pool=upgrades.filter(a=>eligible(a)&&!has(s,a.id)&&f(a));if(pool.length)picks.push(draw(pool))}
+ pick(a=>a.group==='Technique');pick(a=>a.group==='Tool'||a.group==='Rig');
+ // The final cache guarantees a genuinely rare option, not merely a new border.
+ if(s.stage>=2&&!picks.some(a=>a.tier>=2))pick(a=>a.tier>=2);else pick(a=>true);
+ s.seenLast=picks.map(a=>a.id);for(const id of s.seenLast)s.seen[id]=true;
+ return picks;
+}
+function wavePulse(s,x,y,r,dmg,force,color){
+ fx(s,x,y-35,color,18,270);emit(s,'pulse',{x,y:y-35,r,color});
+ for(const e of s.enemies)if(e.hp>0&&Math.abs(e.x-x)<r&&Math.abs(e.y-y)<105)hurt(s,e,dmg,force,210,sign(e.x-x||1),'proc');
+}
 function rng(s){s.seed=(1664525*s.seed+1013904223)>>>0;return s.seed/4294967296}
 function emit(s,k,opts={}){s.events.push({k,...opts});}
 function newState(heroId='morkk',seed=1234){
  const h=heroes.find(x=>x.id===heroId)||heroes[0];
- const s={hero:h,seed:seed>>>0,stage:0,time:0,stageTime:0,mode:'run',p:{x:115,y:FLOOR,vx:0,vy:0,dir:1,hp:h.hp,maxHp:h.hp,ground:true,inv:0,atk:0,dash:0,dashCd:0,specialCd:0,chain:0,chainTimer:0,attackAnim:0,jumpHold:0,jumps:0},enemies:[],props:[],shots:[],ragdolls:[],debris:[],particles:[],events:[],score:0,ko:0,combo:0,comboTimer:0,bestCombo:0,broken:0,clear:false,upgrades:{impact:0,tempo:0,surge:0,armor:0,launch:0,edge:0},choice:[],nextId:0,hitstop:0,shake:0,transition:0,prev:{},toast:'',toastTime:0,quality:0};
+ const s={hero:h,seed:seed>>>0,stage:0,time:0,stageTime:0,mode:'run',p:{x:115,y:FLOOR,vx:0,vy:0,dir:1,hp:h.hp,maxHp:h.hp,ground:true,inv:0,atk:0,dash:0,dashCd:0,specialCd:0,chain:0,chainTimer:0,attackAnim:0,jumpHold:0,jumps:0},enemies:[],props:[],shots:[],ragdolls:[],debris:[],particles:[],events:[],score:0,ko:0,combo:0,comboTimer:0,bestCombo:0,broken:0,clear:false,upgrades:Object.fromEntries(kit.map(a=>[a[0],0])),supplySeed:((seed>>>0)^0x3cab8d21)>>>0,seen:{},seenLast:[],gear:{Rig:null,Tool:null},picked:[],delays:[],choice:[],nextId:0,hitstop:0,shake:0,transition:0,prev:{},toast:'',toastTime:0,quality:0};
  loadStage(s,0);return s;
 }
 function spawn(s,list){
@@ -48,14 +90,14 @@ function spawn(s,list){
 }
 function loadStage(s,i){
  s.stage=i;s.stageTime=0;s.clear=false;s.mode='run';s.wave=0;s.reinforce=0;s.enemies=spawn(s,stages[i].enemies);
- s.props=stages[i].props.map(([x,type])=>({x,y:FLOOR,w:type==='glass'?26:type==='console'?65:54,h:type==='glass'?145:type==='console'?64:49,type,hp:type==='glass'?12:24,broken:false}));
+ s.delays=[];s.p.clutchUsed=false;s.p.shockArmed=false;s.p.airTop=FLOOR;s.p.dashHits=[];s.props=stages[i].props.map(([x,type])=>({x,y:FLOOR,w:type==='glass'?26:type==='console'?65:54,h:type==='glass'?145:type==='console'?64:49,type,hp:type==='glass'?12:24,broken:false}));
  s.shots=[];s.ragdolls=[];s.debris=[];s.particles=[];s.hitstop=0;s.shake=0;s.transition=0;Object.assign(s.p,{x:110,y:FLOOR,vx:0,vy:0,ground:true,atk:0,dash:0,inv:1.2,attackAnim:0,jumps:0,chain:0,chainTimer:0});s.p.hp=Math.min(s.p.maxHp,s.p.hp+8);s.toast=stages[i].name;s.toastTime=1.7;emit(s,'floor',{stage:i});
 }
 function toast(s,t){s.toast=t;s.toastTime=1.15}
 function fx(s,x,y,color,count=10,power=150){for(let i=0;i<count;i++){const a=rng(s)*Math.PI*2,sp=power*(.25+rng(s)*.75),life=.15+rng(s)*.45;s.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-45,life,max:life,color,sz:2+rng(s)*5})}if(s.particles.length>260)s.particles.splice(0,s.particles.length-260)}
 function damageProp(s,o,amount,dir){
  if(o.broken)return;o.hp-=amount;if(o.hp>0)return;
- o.broken=true;s.broken++;s.score+=40;const c=o.type==='glass'?'#8eeaff':o.type==='console'?'#83ffd2':'#c0986f';fx(s,o.x,o.y-o.h/2,c,20,380);
+ o.broken=true;if(has(s,'siphon'))s.p.hp=Math.min(s.p.maxHp,s.p.hp+6);if(has(s,'glass'))wavePulse(s,o.x,o.y,135,18,360,'#96ffea');s.broken++;s.score+=40;const c=o.type==='glass'?'#8eeaff':o.type==='console'?'#83ffd2':'#c0986f';fx(s,o.x,o.y-o.h/2,c,20,380);
  for(let i=0;i<7;i++)s.debris.push({x:o.x+(rng(s)-.5)*o.w,y:o.y-rng(s)*o.h,vx:dir*(90+rng(s)*310)+(rng(s)-.5)*150,vy:-100-rng(s)*340,a:rng(s)*5,va:(rng(s)-.5)*14,life:1.8+rng(s)*1.2,c,w:5+rng(s)*13,h:4+rng(s)*14});
  s.shake=Math.max(s.shake,6);emit(s,'break',{type:o.type});
 }
@@ -69,20 +111,24 @@ function makeRagdoll(s,e,dir,force){
 }
 function hurt(s,e,damage,force,launch,dir,kind='hit'){
  if(e.hp<=0)return;
+ if(e.type==='jet'&&e.flight){e.flight=null;e.cd=1.4}if(e.wind>0)e.cd=Math.max(e.cd,.45);
+ if(e.type==='shield'&&e.dir===-dir&&kind==='hit'&&force<625&&e.stun<=0&&Math.abs(s.p.y-e.y)<45){damage*=.30;force*=.23;launch*=.12;fx(s,e.x+e.dir*27,e.y-45,'#76effe',5,110);emit(s,'block',{x:e.x,y:e.y-70})}
+ if(kind==='chain'&&has(s,'collision'))damage+=18;
  if(e.type==='elite'&&force<520&&kind!=='power'){damage*=.82;force*=.45;launch*=.25}
  e.hp-=damage;e.vx=dir*force;e.vy=-launch;e.ground=false;e.stun=e.type==='elite'&&force<350?.12:.23+Math.min(.52,force/1600);e.flash=.11;if(force>300||e.type!=='elite')e.wind=0;e.impact=.55;
  s.combo++;s.comboTimer=2.3;s.bestCombo=Math.max(s.bestCombo,s.combo);s.score+=Math.ceil(damage*2*(1+Math.min(s.combo,15)*.025));s.shake=Math.max(s.shake,Math.min(12,force/75));s.hitstop=Math.max(s.hitstop,kind==='power'?.075:.035);
  fx(s,e.x,e.y-48,s.hero.color,kind==='power'?20:10,force*.7);emit(s,'hit',{x:e.x,y:e.y-45,damage,kind});
- if(e.hp<=0){s.ko++;s.score+=160;makeRagdoll(s,e,dir,Math.max(force,470));emit(s,'ko',{type:e.type});if(s.ko%5===0)s.p.hp=Math.min(s.p.maxHp,s.p.hp+4)}
+ if(e.hp<=0){s.ko++;s.score+=160;makeRagdoll(s,e,dir,Math.max(force,470));emit(s,'ko',{type:e.type});if(has(s,'rally')&&s.ko%3===0){s.p.hp=Math.min(s.p.maxHp,s.p.hp+10);s.p.dashCd=0}if(s.ko%5===0)s.p.hp=Math.min(s.p.maxHp,s.p.hp+4)}
 }
 function enemyHit(s,e,amount,dir,launch=180){
  const p=s.p;if(p.inv>0||p.dash>0||p.hp<=0)return;
- p.hp=Math.max(0,p.hp-amount);p.inv=.72;p.vx=dir*390;p.vy=-launch;p.ground=false;s.combo=0;s.comboTimer=0;s.shake=9;fx(s,p.x,p.y-45,'#ff526e',12,220);emit(s,'hurt',{amount});
+ if(has(s,'lining')&&!p.liningCd){p.liningCd=8;p.inv=.55;fx(s,p.x,p.y-45,'#96ffea',16,200);emit(s,'absorb');return}if(has(s,'clutch')&&!p.clutchUsed&&amount>=p.hp){p.clutchUsed=true;p.hp=35;p.inv=1.8;wavePulse(s,p.x,p.y,230,20,580,'#e7a0ff');return}p.hp=Math.max(0,p.hp-amount);p.inv=.72;p.vx=dir*390;p.vy=-launch;p.ground=false;s.combo=0;s.comboTimer=0;s.shake=9;fx(s,p.x,p.y-45,'#ff526e',12,220);emit(s,'hurt',{amount});
  if(!p.hp){s.mode='lost';emit(s,'lost')}
 }
 function fire(s,x,y,dir,speed,damage,owner,kind,range,force,launch){
  s.shots.push({x,y,vx:dir*speed,vy:0,dir,damage,owner,kind,life:range/speed,force,launch,px:x});emit(s,'shot',{kind,owner})
 }
+function arc(s,e){if(!has(s,'chain'))return;const n=s.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<240).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(n){emit(s,'arc',{x:e.x,y:e.y-55,x2:n.x,y2:n.y-55});hurt(s,n,24,340,145,sign(n.x-e.x),'proc')}}
 function attack(s,heavy=false){
  const p=s.p,h=s.hero;if(p.atk>0||p.dash>0||s.mode!=='run')return false;
  if(p.chainTimer<=0)p.chain=0;
@@ -93,20 +139,20 @@ function attack(s,heavy=false){
  let d=h.damage*(1+s.upgrades.edge*.25)*(finisher?1.55:1),force=(finisher?740:330)*(1+s.upgrades.impact*.35),launch=(finisher?410:155)*(1+s.upgrades.launch*.22);
  if(h.kind==='melee'){
    p.vx+=p.dir*(finisher?210:110);let hit=0;
-   for(const e of s.enemies){if(e.hp>0&&Math.abs(e.y-p.y)<100&&((e.x-p.x)*p.dir>=-34)&&Math.abs(e.x-p.x)<h.range+(finisher?24:0)){hurt(s,e,d,force,launch,p.dir);hit++}}
+   for(const e of s.enemies){if(e.hp>0&&Math.abs(e.y-p.y)<100&&((e.x-p.x)*p.dir>=-34)&&Math.abs(e.x-p.x)<h.range+(finisher?24:0)){hurt(s,e,d,force,launch,p.dir);if(finisher&&!hit)arc(s,e);hit++}}
    for(const o of s.props)if(!o.broken&&Math.abs(o.x-p.x)<h.range+30&&(o.x-p.x)*p.dir>-20&&p.y>o.y-o.h-70)damageProp(s,o,d,p.dir);
    emit(s,'swing',{finisher});if(hit&&finisher)toast(s,'FINISHER');
  }else{
    const range=h.range+(finisher?65:0),kind=h.kind==='force'?'force':h.kind==='cannon'?'cannon':'bolt';
    fire(s,p.x+p.dir*49,p.y-69,p.dir,h.kind==='force'?780:1250,d,'player',kind,range,force*(h.kind==='cannon'?1.23:1),launch);
-   if(h.kind==='cannon')p.vx-=p.dir*85;
+   s.shots[s.shots.length-1].finisher=finisher;if(h.kind==='cannon')p.vx-=p.dir*85;
  }
  return true;
 }
 function special(s){
  const p=s.p,h=s.hero;if(s.mode!=='run'||p.specialCd>0)return false;
  p.specialCd=(h.id==='morkk'?6.2:5.7)*Math.pow(.70,s.upgrades.surge);p.attackAnim=.57;p.attackMax=.57;p.attackType='power';p.atk=.36;p.inv=.46;
- const damage=36+s.upgrades.surge*12+8*s.upgrades.edge;
+ if(has(s,'echo'))s.delays.push({x:p.x,y:p.y,t:.42});const damage=36+s.upgrades.surge*12+8*s.upgrades.edge;
  let radius=h.id==='kreia'?350:h.id==='dv-8'?255:h.id==='morkk'?225:h.id==='deech'?238:h.id==='maurice'?245:265;
  if(h.id==='deech'){p.vx=p.dir*710;p.dash=.19}
  if(h.id==='maurice'){p.vy=-700;p.ground=false;p.jumps=1}
@@ -117,7 +163,7 @@ function special(s){
 function physics(s,b,dt,isPlayer=false){
  const old=b.y;b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.ground=false;
  const margin=isPlayer?32:24;
- if(b.x<margin||b.x>W-margin){const speed=Math.abs(b.vx);b.x=clamp(b.x,margin,W-margin);if(!isPlayer&&speed>470&&b.impact>0){b.vx=-b.vx*.42;b.vy=Math.min(-145,b.vy);b.stun=.52;fx(s,b.x,b.y-45,'#ffd0ac',12,240);s.score+=50;emit(s,'wall')}else b.vx=0;}
+ if(b.x<margin||b.x>W-margin){const speed=Math.abs(b.vx);b.x=clamp(b.x,margin,W-margin);if(!isPlayer&&speed>470&&b.impact>0){b.vx=-b.vx*.42;b.vy=Math.min(-145,b.vy);b.stun=.52;fx(s,b.x,b.y-45,'#ffd0ac',12,240);s.score+=50;if(has(s,'collision'))hurt(s,b,14,360,150,sign(b.vx),'proc');emit(s,'wall')}else b.vx=0;}
  let ground=FLOOR;const gap=gaps[s.stage];
  if(gap&&b.x>gap[0]&&b.x<gap[1])ground=Infinity;
  if(b.vy>=0){for(const [x1,y,x2] of stages[s.stage].platforms)if(b.x>x1&&b.x<x2&&old<=y+8&&b.y>=y)ground=Math.min(ground,y);
@@ -131,14 +177,19 @@ function updateEnemy(s,e,dt){
  e.flash=Math.max(0,e.flash-dt);e.impact=Math.max(0,e.impact-dt);e.cd=Math.max(0,e.cd-dt);e.stun=Math.max(0,e.stun-dt);
  if(e.stun>0){e.vx*=Math.pow(.26,dt);physics(s,e,dt);return}
  if(!e.active||e.arrival>0){physics(s,e,dt);return}
- if(e.wind>0){e.wind-=dt;e.vx*=Math.pow(.006,dt);if(e.wind<=0){if(e.type==='rifle'){fire(s,e.x+e.dir*32,e.y-53,e.dir,740,t.damage,'enemy','red',650,0,0)}else if(dist<t.range+26&&Math.abs(dy)<72&&(dx*e.dir>=-25)){enemyHit(s,e,t.damage,e.dir,e.type==='elite'?330:150)}e.cd=t.cd;emit(s,'enemyAttack',{type:e.type});}physics(s,e,dt);return}
+ if(e.flight){const f=e.flight;f.t+=dt;const a=Math.min(1,f.t/.72);e.x=lerp(f.x,f.tx,a);e.y=lerp(f.y,f.ty,a)-Math.sin(a*Math.PI)*104;e.ground=false;
+ if(a>=1){e.flight=null;e.y=f.ty;e.vx=0;e.vy=0;e.stun=.42;e.cd=t.cd;emit(s,'pulse',{x:e.x,y:e.y-8,r:81,color:'#ffaa66'});if(Math.abs(p.x-e.x)<81&&Math.abs(p.y-e.y)<55)enemyHit(s,e,t.damage,sign(p.x-e.x),280)}return}
+ if(e.wind>0){e.wind-=dt;e.vx*=Math.pow(.006,dt);if(e.wind<=0){if(e.type==='jet'){e.flight={x:e.x,y:e.y,tx:e.lockX,ty:e.lockY,t:0}}
+ else if(e.type==='warden'){fire(s,e.x+30,e.y-11,1,285,t.damage,'enemy','wave',385,0,0);fire(s,e.x-30,e.y-11,-1,285,t.damage,'enemy','wave',385,0,0)}
+ else if(e.type==='rifle'){fire(s,e.x+e.dir*32,e.y-53,e.dir,740,t.damage,'enemy','red',650,0,0)}else if(dist<t.range+26&&Math.abs(dy)<72&&(dx*e.dir>=-25)){enemyHit(s,e,t.damage,e.dir,e.type==='elite'?330:150)}e.cd=t.cd;emit(s,'enemyAttack',{type:e.type});}physics(s,e,dt);return}
  e.dir=sign(dx);const reach=e.type==='rifle'?t.range-90:t.range-10;
  let move=dist>reach?e.dir:0;if(e.type==='rifle'&&dist<115)move=-e.dir;
  if(dy>85&&e.ground){const pl=stages[s.stage].platforms.find(([l,y,r])=>Math.abs(e.y-y)<5&&e.x>l&&e.x<r);if(pl)move=Math.abs(e.x-pl[0])<Math.abs(e.x-pl[2])?-1:1}
  for(const other of s.enemies){if(other!==e&&other.hp>0&&Math.abs(other.y-e.y)<38&&Math.abs(other.x-e.x)<42)move+=sign(e.x-other.x)*.43}
  e.vx=lerp(e.vx,clamp(move,-1,1)*t.speed,.19);
  if(p.y<e.y-55&&e.ground&&dist<245&&e.cd<.45){e.vy=-775;e.ground=false;e.cd=.55}
- if(dist<t.range&&Math.abs(dy)<86&&e.cd<=0){e.wind=t.wind;e.vx*=.2;emit(s,'telegraph',{type:e.type})}
+ if(dist<t.range&&Math.abs(dy)<86&&e.cd<=0){e.wind=t.wind;e.vx*=.2;
+ if(e.type==='jet'){const walls=stages[s.stage].platforms.filter(([l,y,r])=>p.x>l&&p.x<r&&y>=p.y-5).map(a=>a[1]);e.lockX=clamp(p.x,35,W-35);e.lockY=Math.min(FLOOR,...walls)}emit(s,'telegraph',{type:e.type})}
  physics(s,e,dt);
 }
 function updateShots(s,dt){
@@ -148,8 +199,8 @@ function updateShots(s,dt){
    const candidates=s.enemies.filter(e=>e.hp>0&&crossed(e.x)&&b.y>e.y-110&&b.y<e.y+12).sort((a,c)=>Math.abs(a.x-b.px)-Math.abs(c.x-b.px));
    const target=candidates[0];const prop=s.props.filter(o=>!o.broken&&crossed(o.x)&&b.y>o.y-o.h&&b.y<o.y).sort((a,c)=>Math.abs(a.x-b.px)-Math.abs(c.x-b.px))[0];
    if(prop&&(!target||Math.abs(prop.x-b.px)<Math.abs(target.x-b.px))){damageProp(s,prop,b.damage,b.dir);if(b.kind!=='force')b.life=0}
-   else if(target){hurt(s,target,b.damage,b.force,b.launch,b.dir);b.life=0;}
-  }else if(crossed(s.p.x)&&b.y>s.p.y-95&&b.y<s.p.y+10){enemyHit(s,{x:b.x},b.damage,b.dir,110);b.life=0}
+   else if(target){hurt(s,target,b.damage,b.force,b.launch,b.dir);if(b.finisher)arc(s,target);b.life=0;}
+  }else if(crossed(s.p.x)&&b.y>s.p.y-95&&b.y<s.p.y+10){if(has(s,'rebound')&&s.p.dash>0){b.owner='player';b.dir*=-1;b.vx*=-1;b.damage=32;b.force=560;b.launch=185;b.life=.75;b.x=s.p.x+b.dir*23;b.kind='reflected';emit(s,'reflect')}else{enemyHit(s,{x:b.x},b.damage,b.dir,110);b.life=0}}
   if(b.x<0||b.x>W)b.life=0;
  }s.shots=s.shots.filter(x=>x.life>0)
 }
@@ -171,25 +222,29 @@ function updateEffects(s,dt){
 }
 function choose(s,id){
  if(s.mode!=='upgrade'||!s.choice.some(x=>x.id===id))return false;
- s.upgrades[id]++;if(id==='armor'){s.p.maxHp+=20;s.p.hp=Math.min(s.p.maxHp,s.p.hp+32)}else s.p.hp=Math.min(s.p.maxHp,s.p.hp+8);
+ const item=byId[id],slot=item.group;if(slot==='Rig'||slot==='Tool'){if(s.gear[slot])s.upgrades[s.gear[slot]]=0;s.gear[slot]=id}
+ s.upgrades[id]++;s.picked.push(id);
+ if(id==='armor'){s.p.maxHp+=20;s.p.hp=Math.min(s.p.maxHp,s.p.hp+32)}else if(id==='surplus'){s.p.hp=Math.min(s.p.maxHp,s.p.hp+55);s.p.specialCd=0}else s.p.hp=Math.min(s.p.maxHp,s.p.hp+8);
  s.mode='lift';s.transition=1.05;emit(s,'lift',{id});return true;
 }
-function openLift(s){s.mode='upgrade';s.choice=[];const all=upgrades.slice();for(let i=0;i<3;i++){const n=Math.floor(rng(s)*all.length);s.choice.push(all.splice(n,1)[0])}emit(s,'upgrade')}
+function openLift(s){s.mode='upgrade';s.choice=cacheOffers(s);emit(s,'upgrade')}
 function tick(s,dt=STEP,input={}){
  dt=clamp(dt,0,.034);s.time+=dt;if(s.mode==='lift'){s.transition-=dt;updateEffects(s,dt);if(s.transition<=0)loadStage(s,s.stage+1);return}
  if(s.mode!=='run')return;
  if(s.hitstop>0){s.hitstop=Math.max(0,s.hitstop-dt);updateEffects(s,dt*.25);return}
- s.stageTime+=dt;const p=s.p,h=s.hero;
+ s.stageTime+=dt;const p=s.p,h=s.hero;p.liningCd=Math.max(0,(p.liningCd||0)-dt);
+ for(const d of s.delays){d.t-=dt;if(d.t<=0)wavePulse(s,d.x,d.y,235,28,570,'#e7a0ff')}s.delays=s.delays.filter(d=>d.t>0);
  for(const k of ['inv','atk','dash','dashCd','specialCd','chainTimer','attackAnim'])p[k]=Math.max(0,p[k]-dt);
  s.comboTimer=Math.max(0,s.comboTimer-dt);if(!s.comboTimer)s.combo=0;
  const x=clamp(input.x||0,-1,1);
  if(Math.abs(x)>.1&&p.dash<=0)p.dir=sign(x);
- if(input.dash&&!s.prev.dash&&p.dashCd<=0){p.dash=.18;p.dashCd=.85;p.inv=.22;p.vx=p.dir*830;p.vy*=.25;fx(s,p.x,p.y-40,h.color,9,220);emit(s,'dash')}
- if(input.jump&&!s.prev.jump&&(p.ground||p.jumps<2&&h.id==='maurice')){p.vy=-(h.id==='maurice'?825:790)*(1+s.upgrades.launch*.115);p.ground=false;p.jumps++;emit(s,'jump')}
+ if(input.dash&&!s.prev.dash&&p.dashCd<=0){p.dashHits=[];if(has(s,'tractor')){for(const e of s.enemies)if(e.hp>0&&Math.abs(e.x-p.x)<270&&Math.abs(e.y-p.y)<115){hurt(s,e,7,340,120,sign(p.x-e.x),'proc')}emit(s,'pulse',{x:p.x,y:p.y-40,r:150,color:'#70cafa'})}p.dash=.18;p.dashCd=.85;p.inv=.22;p.vx=p.dir*830;p.vy*=.25;fx(s,p.x,p.y-40,h.color,9,220);emit(s,'dash')}
+ if(input.jump&&!s.prev.jump&&(p.ground||p.jumps<2&&h.id==='maurice')){p.vy=-(h.id==='maurice'?825:790)*(1+s.upgrades.launch*.115);p.ground=false;p.jumps++;p.shockArmed=true;p.airTop=p.y;emit(s,'jump')}
  if(p.dash<=0){const speed=h.speed*(1+s.upgrades.tempo*.10),target=x*speed;let accel=p.ground?.24:.10;if(p.inv>.52)accel=.07;p.vx=lerp(p.vx,target,accel)}
  else{p.vy=Math.min(p.vy,60)}
- if(input.attack)attack(s);if(input.special&&!s.prev.special)special(s);
- physics(s,p,dt,true);s.prev={jump:!!input.jump,dash:!!input.dash,special:!!input.special};
+ s.prevAttackHeld=!!input.attack;if(input.attack)attack(s);if(input.special&&!s.prev.special)special(s);
+ physics(s,p,dt,true);if(p.dash>0&&has(s,'boots'))for(const e of s.enemies)if(e.hp>0&&!p.dashHits.includes(e.id)&&Math.abs(e.x-p.x)<62&&Math.abs(e.y-p.y)<80){p.dashHits.push(e.id);hurt(s,e,24,510,230,p.dir,'proc')}
+ if(p.shockArmed){p.airTop=Math.min(p.airTop,p.y);if(p.ground){if(has(s,'shock')&&p.y-p.airTop>65)wavePulse(s,p.x,p.y,135,23,430,'#75dca7');p.shockArmed=false}}s.prev={jump:!!input.jump,dash:!!input.dash,special:!!input.special};
  for(const e of s.enemies)updateEnemy(s,e,dt);
  // Momentum transfers between live bodies and breakable scenery.
  for(const e of s.enemies){if(e.hp<=0||e.impact<=0||Math.abs(e.vx)<260)continue;
@@ -209,5 +264,5 @@ function tick(s,dt=STEP,input={}){
  // Bound events if a renderer is not attached.
  if(s.events.length>100)s.events.splice(0,s.events.length-100)
 }
-return {W,H,FLOOR,STEP,heroes,stages,types,upgrades,gaps,reserves,newState,loadStage,tick,attack,special,choose,hurt,damageProp,clamp,sign};
+return {W,H,FLOOR,STEP,heroes,stages,types,upgrades,byId,openLift,gaps,reserves,newState,loadStage,tick,attack,special,choose,hurt,damageProp,clamp,sign};
 });
