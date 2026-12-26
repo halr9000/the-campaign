@@ -135,7 +135,7 @@ function showModal(mode,title,description,buttons){
  b.onclick=entry.cb;$('modal-buttons').append(b)}
  $('modal').hidden=false;const first=$('modal-buttons').querySelector('button');lastDevice==='gamepad'?padFocus(first):first?.focus({preventScroll:true});
 }
-function pauseGame(){if(!s||s.mode!=='run')return;paused=true;$('pause').textContent='Resume';showModal('pause','Paused','',[{label:'Resume',primary:true,cb:resume},{label:'Restart',cb:start},{label:'Change fighter',cb:selectMenu}]);$('modal-extras').append($('controls'));$('controls').open=false;renderControls()}
+function pauseGame(){if(!s||s.mode!=='run')return;paused=true;s.p.charging=false;s.p.charge=0;$('pause').textContent='Resume';showModal('pause','Paused','',[{label:'Resume',primary:true,cb:resume},{label:'Restart',cb:start},{label:'Change fighter',cb:selectMenu}]);$('modal-extras').append($('controls'));$('controls').open=false;renderControls()}
 function resume(){paused=false;closeModal();clearInput();canvas.focus({preventScroll:true})}
 function togglePause(){if(!s||s.mode!=='run')return;paused?resume():pauseGame()}
 document.addEventListener('keydown',e=>{if($('modal').hidden||e.key!=='Tab')return;const all=enabledModalButtons();if(!all.length)return;const first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
@@ -244,14 +244,14 @@ function ageEffects(dt){for(const f of eventFx){f.life-=dt;if(!f.ring)f.y-=dt*55
 function renderControls(){
  const modes={
  keyboard:[['Direction','W A S D / ↑ ← ↓ →'],['Jump','Space'],['Attack','J'],['Special','K / F'],['Shield','Ctrl / Z'],['Grab','I'],['Heavy · hold/release','L'],['Dodge','Shift'],['Pause','Esc / P']],
- gamepad:[['Direction','Stick / D-pad'],['Jump','X / Y'],['Attack','A'],['Special','B'],['Shield','LB / LT'],['Grab','RB'],['Heavy · hold/release','RT / R Stick'],['Dodge','L3 / R3'],['Pause / Controls','Menu'],['Confirm / Back','A / B']],
+ gamepad:SpirePad.reference,
  touch:[['Direction','left'],['Jump','jump'],['Attack','attack'],['Special','special'],['Shield','block'],['Grab','grab'],['Heavy · hold/release','heavy'],['Dodge','dash']]
  };
  const grid=$('control-grid');if(!grid)return;grid.replaceChildren();
  for(const [action,binding] of modes[lastDevice]||modes.keyboard){const row=document.createElement('div');row.className='control-row';const key=document.createElement('kbd');if(lastDevice==='touch'){const def=controlDefs.find(c=>c[0]===binding);key.innerHTML=controlIcon(def[2]);if(binding==='left')key.innerHTML=controlDefs.slice(0,4).map(c=>controlIcon(c[2])).join('')}else key.textContent=binding;const label=document.createElement('span');label.textContent=action;row.append(key,label);grid.append(row)}
  $('controls-key').hidden=lastDevice!=='gamepad';
 }
-function gamepadLabels(){if(!s)return;const key=lastDevice==='gamepad'?'B':lastDevice==='touch'?'':'K';$('special-label').textContent=key+(key?' · ':'')+s.hero.power;}
+function gamepadLabels(){if(!s)return;const key=lastDevice==='gamepad'?SpirePad.label('special'):lastDevice==='touch'?'':'K';$('special-label').textContent=key+(key?' · ':'')+s.hero.power;}
 function frame(now){const dt=Math.min(.06,Math.max(0,(now-last)/1000));last=now;if(!(qa&&window.SPIREQA?.manual))pollPad(now);if(s&&!(qa&&window.SPIREQA?.manual)){if(!paused&&s.mode!=='lost'&&s.mode!=='won'){acc+=dt;while(acc>=G.STEP){G.tick(s,G.STEP,readInput());acc-=G.STEP;consume()}ageEffects(dt)}render();uiTime+=dt;if(uiTime>.07){sync();gamepadLabels();uiTime=0}}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 if(qa)window.SPIREQA={engine:G,get state(){return s},imgs,armor,city,start,render,sync,consume,select:heroSelect,resize,pauseGame,resume,readInput,manual:false,ageEffects};
