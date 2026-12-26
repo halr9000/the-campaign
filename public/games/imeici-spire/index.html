@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Imeici Spire - Dawn of Defiance">
 <meta name="twitter:description" content="Fight your way to the roof of Coruscant's Imperial tower.">
 <meta name="twitter:image" content="https://halr9000.com/the-campaign/games/imeici-spire/social.jpg">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main id="app">
@@ -32,44 +32,37 @@
  </header>
  <section id="select" class="select" aria-labelledby="title">
   <div class="hero-banner">
-   <div class="intro"><h1 id="title">Imeici<br><span>Spire</span></h1><p>Fight to the roof of Coruscant’s Imperial tower.</p><button id="start" class="primary" disabled>Choose a rebel</button></div>
-   <div id="hero-show" class="hero-show"><img id="feature" alt="" src="assets/morkk/attack.png"><div class="hero-spec"><span id="hero-role">Bruiser</span><h2 id="hero-name">Morkk</h2><p id="hero-desc">Wide axe strikes. Slam the floor and launch everyone nearby.</p></div></div>
+   <div class="intro"><h1 id="title">Imeici <span>Spire</span></h1><button id="start" class="primary" aria-label="Play as Morkk">Play</button></div>
+   <div id="hero-show" class="hero-show"><img id="feature" alt="" src="assets/morkk/attack.png"><span id="hero-role" hidden></span><h2 id="hero-name" class="sr">Morkk</h2><p id="hero-desc"></p></div>
   </div>
   <div id="roster" class="roster" role="group" aria-label="Choose a rebel"></div>
-  <details class="help"><summary>Controls <span id="pad-status" role="status">Press any controller button to connect.</span></summary>
-   <p><strong>Gamepad:</strong> Left stick / D-pad move, aim and crouch · A attack · B special · X/Y jump · LB/LT shield · RB grab · RT/right stick heavy · Stick click dodge · Menu pause.</p>
-   <p><strong>Keyboard:</strong> WASD/arrows move, aim and crouch · Space jump · J attack · K/F special · L heavy · I grab · Ctrl shield · Shift dodge · Esc pause.</p>
-   <p>Hold heavy, release to strike. In menus, controller A confirms and B goes back.</p>
-  </details>
+  <div id="controls-home"><details id="controls" class="help"><summary>Controls <kbd id="controls-key" hidden>☰</kbd></summary><div id="control-grid" class="control-grid"></div><span id="pad-status" class="sr" role="status"></span></details></div>
  </section>
  <section id="game" class="game" hidden aria-label="Imeici Spire game">
   <div id="hud" class="hud">
    <div class="playerhud">
-    <img id="portrait" alt="" src="assets/morkk/idle.png">
+    <img class="sr" id="portrait" alt="" src="assets/morkk/idle.png">
     <div class="stat">
      <b id="name" class="sr">Morkk</b>
      <div class="meter"><svg class="meter-icon health-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 14.5 12 20 12 20Z" fill="currentColor"/></svg><div id="health" class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="148" aria-valuenow="148"><i></i></div><span id="hp">148/148</span></div>
-     <div class="meter"><svg class="meter-icon shield-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4.5 8.2-9 10-4.5-1.8-9-5-9-10V6Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><div id="shield" class="bar" role="progressbar" aria-label="Shield" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div><span id="shield-status">100/100</span></div>
+     <div class="meter"><svg class="meter-icon shield-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4.5 8.2-9 10-4.5-1.8-9-5-9-10V6Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><div id="shield" class="bar" role="progressbar" aria-label="Shield" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div><span id="shield-status" class="sr">100/100</span></div>
     </div>
     <div id="special-meter" class="special-meter" role="progressbar" aria-label="Special charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-ready="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></div>
     <span id="special-label" class="sr">Predator slam</span><span id="special-status" class="sr">Charged</span><span id="dash-status" hidden></span>
    </div>
    <div class="floorhud"><span id="floor" class="sr">012</span><strong id="stage-name" class="sr">Loading platform</strong><div class="floorsteps" id="steps" aria-label="Five floors"></div><span id="remaining" class="sr">3 enemies</span></div>
-   <div class="scorehud"><strong id="score" aria-label="Score">0</strong><span id="combo" class="sr"></span></div>
+   <div class="scorehud"><strong id="score" class="sr" aria-label="Score">0</strong><span id="combo" class="sr"></span></div>
   </div>
   <div class="arena" id="arena">
    <canvas id="canvas" tabindex="0" aria-label="Action arena. Use keyboard, gamepad or touch controls." width="1170" height="650"></canvas>
    <div id="announcement" role="status" class="sr"></div>
-   <div id="modal" class="modal" hidden><div id="modal-body" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><h2 id="modal-title"></h2><p id="modal-text"></p><div id="modal-buttons"></div></div></div>
+   <div id="modal" class="modal" hidden><div id="modal-body" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><h2 id="modal-title"></h2><p id="modal-text"></p><div id="modal-buttons"></div><div id="modal-extras"></div></div></div>
   </div>
-  <div id="touch" class="touch" aria-label="Touch controls">
-   <div class="move"><button data-key="left" aria-label="Move left">←</button><button data-key="right" aria-label="Move right">→</button><button data-key="up" aria-label="Aim up">↑ Aim</button><button data-key="down" aria-label="Crouch">↓</button><button data-key="jump" aria-label="Jump">Jump</button></div>
-   <div class="actions"><button data-key="dash">Dodge</button><button data-key="block" class="defend">Shield</button><button data-key="grab">Grab</button><button data-key="heavy" class="heavy">Heavy</button><button data-key="special" class="power">Special</button><button data-key="attack" class="attack">Attack</button></div>
-  </div>
+  <div id="touch" class="touch" aria-label="Touch controls"><div class="move" aria-label="Direction"></div><div class="actions" aria-label="Actions"></div></div>
   <p id="game-note" class="sr">Clear each floor, then move to the green-lit lift.</p>
  </section>
- <footer>Unofficial campaign fan game · <a href="../">Campaign games</a></footer>
+
 </main>
-<script src="poses.js?v=6"></script><script src="engine.js?v=6"></script><script src="gamepad.js?v=6"></script><script src="game.js?v=6"></script>
+<script src="poses.js?v=7"></script><script src="engine.js?v=7"></script><script src="gamepad.js?v=7"></script><script src="game.js?v=7"></script>
 </body>
 </html>
